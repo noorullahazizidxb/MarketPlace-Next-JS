@@ -862,7 +862,7 @@
 /* ── Text overflow helper ── */
 @utility app-break-words {
   overflow-wrap: break-word;
-  word-break: break-word;
+  word-break: normal;
   white-space: normal;
 }
 
@@ -1028,23 +1028,29 @@
 /* Marketplace listings: 1 / sm:2 / md:5 / lg:5 / xl:6 — locked in CSS so columns cannot be purged. */
 @utility listing-marketplace-grid {
   display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--listing-grid-cols), minmax(0, 1fr));
   align-items: stretch;
+}
 
-  @media (width >= 40rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+:root {
+  --listing-grid-cols: 1;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --listing-grid-cols: 2;
   }
+}
 
-  @media (width >= 48rem) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+@media (width >= 48rem) {
+  :root {
+    --listing-grid-cols: 5;
   }
+}
 
-  @media (width >= 64rem) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  @media (width >= 80rem) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+@media (width >= 80rem) {
+  :root {
+    --listing-grid-cols: 6;
   }
 }
 

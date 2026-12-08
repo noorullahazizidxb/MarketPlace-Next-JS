@@ -157,7 +157,7 @@ export function MobileNavDrawer({
   const [activeSnap, setActiveSnap] = React.useState<number | string | null>(TOOLBAR_SNAP);
   const [expandedPanel, setExpandedPanel] = React.useState<ExpandedPanel>("menu");
   const isSuppressedBySidebar = Boolean(sidebar?.openMobile);
-  const isExpanded = activeSnap === EXPANDED_SNAP;
+  const isExpanded = activeSnap !== null && activeSnap !== TOOLBAR_SNAP;
   const menuOpen = isExpanded && expandedPanel === "menu";
   const languageOpen = isExpanded && expandedPanel === "language";
 
