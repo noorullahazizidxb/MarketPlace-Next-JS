@@ -18,6 +18,12 @@ interface ListingCardSelectorProps {
   priority?: boolean;
 }
 
+/** The listing-card variant from ui-context (or a parent override). */
+export function useListingCardVariant(variantOverride?: ListingCardVariant): ListingCardVariant {
+  const { variants } = useComponentVariants();
+  return variantOverride ?? variants.listingCard ?? "grid";
+}
+
 /**
  * Selects and renders the correct listing-card variant based on the active
  * ui-context componentVariants setting, or a parent override.
@@ -28,18 +34,16 @@ export function ListingCardSelector({
   className,
   cleanImageOverlayOnEngage,
   priority,
-}: ListingCardSelectorProps) {
-  const { variants } = useComponentVariants();
-  const variant: ListingCardVariant =
-    variantOverride ?? variants.listingCard ?? "grid";
+}: Readonly<ListingCardSelectorProps>) {
+  const variant = useListingCardVariant(variantOverride);
 
   switch (variant) {
     case "horizontal":
-      return <ListingCardHorizontal listing={listing} />;
+      return <ListingCardHorizontal listing={listing} priority={priority} className={className} />;
     case "editorial":
-      return <ListingCardEditorial listing={listing} />;
+      return <ListingCardEditorial listing={listing} priority={priority} className={className} />;
     case "minimal":
-      return <ListingCardMinimal listing={listing} />;
+      return <ListingCardMinimal listing={listing} className={className} />;
     default:
       return (
         <ListingCard

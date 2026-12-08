@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/molecules/button";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useComponentVariants } from "@/hooks/use-component-variants";
 import type { FooterVariant } from "@/lib/theme/types";
+import { DEVMINDS_PRODUCTS, type DevmindsProduct } from "@/lib/devminds-products";
 import { DevmindsProducts } from "./devminds-products";
 
 const exploreLinks = [
@@ -49,18 +50,23 @@ function FooterLinkList({ links }: { links: readonly FooterLink[] }) {
   );
 }
 
+interface FooterProps {
+  variantOverride?: FooterVariant;
+  /** DevMinds product family; the server passes the CMS-refreshed list, previews use the registry. */
+  products?: readonly DevmindsProduct[];
+}
+
 export default function Footer({
   variantOverride,
-}: {
-  variantOverride?: FooterVariant;
-}) {
+  products = DEVMINDS_PRODUCTS,
+}: FooterProps) {
   const { locale, t } = useLanguage();
   const { variants } = useComponentVariants();
   const variant = variantOverride ?? variants.footer;
   const year = new Date().getFullYear();
-  const products = (
-    <div className="container-padded relative">
-      <DevmindsProducts current="marketplace" />
+  const productsSection = (
+    <div className="container-padded relative pb-[var(--space-section)]">
+      <DevmindsProducts current="marketplace" products={products} />
     </div>
   );
 
@@ -80,7 +86,7 @@ export default function Footer({
             ))}
           </nav>
         </div>
-        {products}
+        {productsSection}
       </footer>
     );
   }
@@ -111,7 +117,7 @@ export default function Footer({
             © {year} {t("allRightsReserved")}
           </p>
         </div>
-        {products}
+        {productsSection}
       </footer>
     );
   }
@@ -147,7 +153,7 @@ export default function Footer({
             © {year} {t("marketplace")}. {t("allRightsReserved")}
           </p>
         </div>
-        {products}
+        {productsSection}
       </footer>
     );
   }
@@ -228,7 +234,7 @@ export default function Footer({
           </div>
         </div>
       </div>
-      {products}
+      {productsSection}
     </footer>
   );
 }

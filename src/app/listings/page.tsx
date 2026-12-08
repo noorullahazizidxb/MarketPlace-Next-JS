@@ -13,7 +13,9 @@ import dynamic from "next/dynamic";
 import { categoryWithDescendants } from "@/lib/category-tree";
 import { useApiGet } from "@/lib/api-hooks";
 import type { Listing } from "@/components/ui/organisms/listing-card";
-import { ListingCardSelector } from "@/components/ui/organisms/listing-card-selector";
+import { ListingCardSelector, useListingCardVariant } from "@/components/ui/organisms/listing-card-selector";
+import { ListingCardSkeleton } from "@/components/ui/organisms/listing-card-skeleton";
+import { LISTING_VARIANT_GRID, adSlotAfter, listingVariantColumns } from "@/lib/listing-card-model";
 import { FiltersBar } from "@/components/ui/organisms/filters-bar";
 import { HomeHero } from "@/components/listings/HomeHero";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -24,14 +26,9 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { useSocialRealtime } from "@/lib/use-social-realtime";
 import { StoriesBarSelector } from "@/components/stories/stories-bar-selector";
 import ListingsPromoBanner from "@/components/ui/organisms/listings-promo-banner";
-import { Skeleton } from "@/components/skeletons/SkeletonPrimitives";
 import { Tooltip } from "@/components/ui/molecules/tooltip";
 import { ComponentLoading } from "@/components/ui/molecules/component-loading";
 import { OrbField } from "@/components/ui/atoms/ambient-canvas";
-import {
-  LISTING_GRID_CLASS,
-  listingGridNumCols,
-} from "@/lib/listing-grid";
 import {
   CloudOff,
   RefreshCw,
@@ -136,14 +133,15 @@ function ListingsContent() {
   const searchText = search.get("search") || undefined;
   const page = parseInt(search.get("page") || "1", 10);
 
-  // ── Viewport-aware columns (mirrors LISTING_GRID_CLASS) ──────────
+  // ── Viewport-aware columns (mirrors LISTING_VARIANT_GRID for the active card variant) ──
+  const cardVariant = useListingCardVariant();
   const [numCols, setNumCols] = useState(1);
   useEffect(() => {
-    const sync = () => setNumCols(listingGridNumCols(window.innerWidth));
+    const sync = () => setNumCols(listingVariantColumns(cardVariant, window.innerWidth));
     sync();
     window.addEventListener("resize", sync);
     return () => window.removeEventListener("resize", sync);
-  }, []);
+  }, [cardVariant]);
   const isMobileViewport = numCols === 1;
   // Mobile: 9 listings (3 groups of 3). Larger: three full rows.
   const pageSize = isMobileViewport ? 9 : Math.max(numCols, 1) * 3;
@@ -327,28 +325,10 @@ function ListingsContent() {
           )}
           {/* Grid is always rendered — skeletons occupy the same space as cards
             while data loads so there is no layout shift when content arrives. */}
-          <div className={LISTING_GRID_CLASS}>
+          <div className={LISTING_VARIANT_GRID[cardVariant]} aria-busy={isLoading || undefined}>
             {isLoading
-              ? Array.from({ length: pageSize }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm"
-                  >
-                    <div className="relative aspect-[3/2]">
-                      <Skeleton className="absolute inset-0 rounded-none" />
-                      <Skeleton className="absolute left-1.5 top-1.5 h-5 w-14 rounded-full" />
-                      <Skeleton className="absolute bottom-1.5 right-1.5 h-5 w-14 rounded-md" />
-                    </div>
-                    <div className="space-y-1.5 p-2 sm:p-2.5">
-                      <Skeleton className="h-4 w-4/5 rounded-lg" />
-                      <Skeleton className="h-3 w-full rounded-lg" />
-                      <Skeleton className="h-3 w-2/5 rounded-lg" />
-                      <div className="flex items-center gap-1 border-t border-border/50 pt-2">
-                        <Skeleton className="h-7 flex-1 rounded-md" />
-                        <Skeleton className="size-7 rounded-md" />
-                      </div>
-                    </div>
-                  </div>
+              ? Array.from({ length: pageSize }, (_, i) => (
+                  <ListingCardSkeleton key={i} variant={cardVariant} />
                 ))
               : !error &&
                 (items.length === 0 ? (
@@ -380,16 +360,7 @@ function ListingsContent() {
                       // Mobile: ads after 3rd & 6th only (not after last 3).
                       // md+: ads after first two complete grid rows.
                       // 3rd ad lives after Partners in app-shell.
-                      const adIndex = isMobileViewport
-                        ? idx === 2
-                          ? 0
-                          : idx === 5
-                            ? 1
-                            : null
-                        : (idx + 1) % numCols === 0 &&
-                            Math.floor(idx / numCols) < 2
-                          ? Math.floor(idx / numCols)
-                          : null;
+                      const adIndex = adSlotAfter(idx, numCols);
                       return (
                         <Fragment key={item.id}>
                           <ListingCardSelector

@@ -194,7 +194,6 @@ export function SiteHeader({
         languageSwitcherSlot={mobileMenuSlot}
         labels={{
           quickLinks: labels.mobile?.quickLinks,
-          language: "Language",
           more: labels.mobile?.more,
         }}
       />

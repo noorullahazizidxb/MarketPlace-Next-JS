@@ -17,7 +17,7 @@ const badgeVariants = cva(
     // Layout
     "inline-flex items-center justify-center w-fit whitespace-nowrap shrink-0",
     // Shape — pill by default, square optional via className
-    "rounded-squircle border",
+    "rounded-(--radius-chip) border",
     // Spacing — pairs with the clamp height below
     "px-[var(--ctrl-px,0.625rem)]",
     "h-[var(--badge-h,1.25rem)]",

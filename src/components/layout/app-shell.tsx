@@ -20,6 +20,7 @@ import { Partners } from "@/components/ui/organisms/partners";
 import { AdPlaceholder } from "@/components/ads/home-page-ad-placeholder";
 import { useRealtimeSocial } from "../../hooks/useRealtimeSocial";
 import { useLanguage } from "@/components/providers/language-provider";
+import type { DevmindsProduct } from "@/lib/devminds-products";
 
 // Below-fold heavy components — lazy loaded so they don't block initial render
 const HomePromoBanner = dynamic(
@@ -40,7 +41,12 @@ const PUBLIC_PATH_PREFIXES = [
 // Stable constant — defined outside the component so its reference never changes
 const PREFETCH_PATHS = ["/listings/create", "/my-listings", "/profile", "/pendings", "/about"];
 
-export function AppShell({ children }: PropsWithChildren) {
+interface AppShellProps extends PropsWithChildren {
+  /** Footer product family, loaded on the server. */
+  devmindsProducts: readonly DevmindsProduct[];
+}
+
+export function AppShell({ children, devmindsProducts }: AppShellProps) {
   const { isAdmin, user, loading, token } = useAuth();
   useRealtimeSocial(token ?? undefined);
   const appReady = useAppStore((s) => s.appReady);
@@ -171,7 +177,7 @@ export function AppShell({ children }: PropsWithChildren) {
         <div className="container-padded py-[var(--space-section)]">
           <AdPlaceholder index={2} />
         </div>
-        <SiteFooter />
+        <SiteFooter products={devmindsProducts} />
       </div>
       <BottomNavigation />
       <MobileQuickBar />

@@ -323,7 +323,7 @@ export default function BlogCard({
           }}
           disabled={!canInteract || likeMutation.isPending}
           aria-label={t("like")}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-2.5 app-text-caption font-semibold backdrop-blur-md transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${actionClass}`}
+          className={`inline-flex min-h-9 items-center gap-1.5 rounded-(--radius-button) border px-2.5 app-text-caption font-semibold backdrop-blur-md transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${actionClass}`}
         >
           <Heart className="size-3.5" /> {localCounts.likes}
         </button>
@@ -337,7 +337,7 @@ export default function BlogCard({
               onClick={(event) => event.stopPropagation()}
               disabled={!canInteract || shareMutation.isPending}
               aria-label={t("share")}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-2.5 app-text-caption font-semibold backdrop-blur-md transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${actionClass}`}
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-(--radius-button) border px-2.5 app-text-caption font-semibold backdrop-blur-md transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${actionClass}`}
             >
               <Share2 className="size-3.5" /> {localCounts.shares}
             </button>
@@ -356,21 +356,21 @@ export default function BlogCard({
             <button
               type="button"
               onClick={() => void shareTo("facebook")}
-              className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-border px-3 font-medium transition-colors hover:bg-muted"
+              className="inline-flex min-h-11 items-center gap-3 rounded-(--radius-button) border border-border px-3 font-medium transition-colors hover:bg-muted"
             >
               <Facebook className="size-4 text-primary" /> {t("facebook")}
             </button>
             <button
               type="button"
               onClick={() => void shareTo("whatsapp")}
-              className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-border px-3 font-medium transition-colors hover:bg-muted"
+              className="inline-flex min-h-11 items-center gap-3 rounded-(--radius-button) border border-border px-3 font-medium transition-colors hover:bg-muted"
             >
               <MessageSquareShare className="size-4 text-success" /> {t("whatsapp")}
             </button>
             <button
               type="button"
               onClick={() => void shareTo("copy")}
-              className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-border px-3 font-medium transition-colors hover:bg-muted"
+              className="inline-flex min-h-11 items-center gap-3 rounded-(--radius-button) border border-border px-3 font-medium transition-colors hover:bg-muted"
             >
               <Copy className="size-4 text-muted-foreground" /> Copy link
             </button>
@@ -386,7 +386,7 @@ export default function BlogCard({
             onOpen ? onOpen(blog) : router.push(`/blogs/${blog.id}`);
           }}
           aria-label={t("commentsLabel")}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-2.5 app-text-caption font-semibold backdrop-blur-md transition-colors ${actionClass}`}
+          className={`inline-flex min-h-9 items-center gap-1.5 rounded-(--radius-button) border px-2.5 app-text-caption font-semibold backdrop-blur-md transition-colors ${actionClass}`}
         >
           <MessageCircle className="size-3.5" /> {localCounts.comments}
         </button>
@@ -396,7 +396,7 @@ export default function BlogCard({
 
   if (appearance === "horizontal") {
     return (
-      <article className="group flex min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+      <article className="group flex min-w-0 overflow-hidden rounded-(--radius-card) border border-border/70 bg-card shadow-sm">
         <div
           role="button"
           tabIndex={preview ? -1 : 0}
@@ -442,7 +442,7 @@ export default function BlogCard({
 
   if (appearance === "compact") {
     return (
-      <article className="group flex min-w-0 flex-col gap-2 rounded-xl border border-border/70 bg-card p-3 shadow-sm">
+      <article className="group flex min-w-0 flex-col gap-2 rounded-(--radius-card) border border-border/70 bg-card p-3 shadow-sm">
         <div className="flex items-center justify-between gap-2 app-text-caption text-muted-foreground">
           <span className="truncate font-medium uppercase app-tracking-caps text-primary">
             {category}
@@ -468,7 +468,7 @@ export default function BlogCard({
 
   if (appearance === "editorial") {
     return (
-      <article className="group relative h-full min-h-[22rem] overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-token-lg">
+      <article className="group relative h-full min-h-[22rem] overflow-hidden rounded-(--radius-card) border border-border/70 bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-token-lg">
         <div
           role="button"
           tabIndex={0}
@@ -518,7 +518,7 @@ export default function BlogCard({
                   {blog.excerpt}
                 </p>
               )}
-              <span className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-overlay-light px-3.5 app-text-label font-semibold text-overlay-dark transition-transform group-hover:translate-x-1">
+              <span className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-(--radius-button) bg-overlay-light px-3.5 app-text-label font-semibold text-overlay-dark transition-transform group-hover:translate-x-1">
                 {t("openBlog")} <ArrowUpRight className="size-4" />
               </span>
             </Link>
@@ -529,7 +529,7 @@ export default function BlogCard({
   }
 
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-border/70 bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-token-lg">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-(--radius-card) border border-border/70 bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-token-lg">
       <div
         role="button"
         tabIndex={0}
@@ -582,7 +582,7 @@ export default function BlogCard({
             <Link
               href={`/blogs/${blog.id}`}
               aria-label={`${t("openBlog")}: ${blog.title}`}
-              className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground transition-transform hover:-translate-y-0.5"
+              className="grid size-9 shrink-0 place-items-center rounded-(--radius-button) bg-primary text-primary-foreground transition-transform hover:-translate-y-0.5"
             >
               <ArrowUpRight className="size-4" />
             </Link>

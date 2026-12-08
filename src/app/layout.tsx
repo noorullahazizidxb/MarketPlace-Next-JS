@@ -25,6 +25,8 @@ import {
 import { NavigationProgress } from "@/components/providers/navigation-progress";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { AppearancePreviewBridge } from "@/components/settings/appearance-preview-bridge";
+import { devmindsProductsJsonLd } from "@/lib/devminds-products";
+import { loadDevmindsProducts } from "@/lib/devminds-products.server";
 
 export const metadata: Metadata = rootMetadata();
 
@@ -33,7 +35,10 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const uiContext = await getUiContextState();
+  const [uiContext, devmindsProducts] = await Promise.all([
+    getUiContextState(),
+    loadDevmindsProducts(),
+  ]);
   const initialThemeSettings =
     uiContext.theme ?? (await getInitialThemeSettings());
   const initialThemeCss = await getInitialThemeCss();
@@ -58,7 +63,7 @@ export default async function RootLayout({
         style={{ fontFamily: "var(--app-font-family)" }}
       >
         <NavigationProgress>
-          <SeoJsonLd />
+          <SeoJsonLd extra={devmindsProductsJsonLd(devmindsProducts)} />
           <IdleGoogleAnalytics />
           <ThemeProvider initialThemeSettings={initialThemeSettings}>
             <QueryProvider>
@@ -68,7 +73,7 @@ export default async function RootLayout({
                     <SkipLink />
                     <SocialRealtimeClient />
                     <AppearancePreviewBridge />
-                    <AppShell>{children}</AppShell>
+                    <AppShell devmindsProducts={devmindsProducts}>{children}</AppShell>
                     <AppToaster />
                   </UiContextGate>
                 </MotionProvider>

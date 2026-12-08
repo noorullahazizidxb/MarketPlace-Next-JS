@@ -13,6 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableStatusRow,
 } from "@/components/ui/atoms/shadcn/table";
 import { Card } from "@/components/ui/molecules/card";
 import Image from "next/image";
@@ -58,7 +59,7 @@ export default function AdminContactsPage() {
   const [selectedContact, setSelectedContact] = useState<ContactItem | null>(
     null,
   );
-  const { data, isLoading } = useApiGet<ContactItem[]>(
+  const { data, isLoading, error } = useApiGet<ContactItem[]>(
     ["contacts"],
     "/contacts",
   );
@@ -156,7 +157,7 @@ export default function AdminContactsPage() {
                   />
                 </div>
               </div>
-              <Table>
+              <Table label={t("contactMessages")}>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("contactMessages")}</TableHead>
@@ -164,16 +165,19 @@ export default function AdminContactsPage() {
                 </TableHeader>
                 <TableBody>
                   {isLoading && (
-                    <TableRow>
-                      <TableCell className="p-[var(--space-card)] subtle">Loading…</TableCell>
-                    </TableRow>
+                    <TableStatusRow colSpan={1} status="loading">
+                      {t("loading")}
+                    </TableStatusRow>
                   )}
-                  {!isLoading && items.length === 0 && (
-                    <TableRow>
-                      <TableCell className="p-[var(--space-card)] subtle">
-                        {t("noContactsYet")}
-                      </TableCell>
-                    </TableRow>
+                  {!isLoading && error && (
+                    <TableStatusRow colSpan={1} status="error">
+                      {t("contactsLoadError")}
+                    </TableStatusRow>
+                  )}
+                  {!isLoading && !error && items.length === 0 && (
+                    <TableStatusRow colSpan={1} status="empty">
+                      {t("noContactsYet")}
+                    </TableStatusRow>
                   )}
                   {items.map((c) => (
                     <TableRow
