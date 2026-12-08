@@ -58,12 +58,12 @@ export function Topbar({
   variantOverride,
   opacityOverride,
   preview = false,
-}: {
+}: Readonly<{
   variantOverride?: NavbarVariant;
   /** Glass tint 0–100 used instead of the saved value (settings previews). */
   opacityOverride?: number;
   preview?: boolean;
-}) {
+}>) {
   const { user, counts, isAdmin } = useAuth();
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   const { t, locale, isRtl } = useLanguage();

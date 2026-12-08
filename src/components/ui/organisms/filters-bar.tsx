@@ -51,7 +51,7 @@ type ChipIcon = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 const GLYPH_CLASS = "absolute inset-0 grid place-items-center";
 
 /** Leading chip icon that swaps to a check mark when the chip is active. */
-function ChipGlyph({ active, Icon }: { active: boolean; Icon?: ChipIcon }) {
+function ChipGlyph({ active, Icon }: Readonly<{ active: boolean; Icon?: ChipIcon }>) {
   if (!active && !Icon) return null;
   let glyph: React.ReactNode = null;
   if (active) {
@@ -125,7 +125,7 @@ const LISTING_TYPES = [
   { value: "SALE", labelKey: "sale", suffix: "sale", Icon: Tag },
 ] as const;
 
-function TypeChips({ idPrefix, value, onSelect }: { idPrefix: string; value: string; onSelect: (next: string) => void }) {
+function TypeChips({ idPrefix, value, onSelect }: Readonly<{ idPrefix: string; value: string; onSelect: (next: string) => void }>) {
   const { t } = useLanguage();
   return (
     <>
@@ -149,13 +149,13 @@ function CategoryChips({
   categories,
   value,
   onSelect,
-}: {
+}: Readonly<{
   idPrefix: string;
   allIcon: ChipIcon;
   categories: Category[];
   value: string;
   onSelect: (next: string) => void;
-}) {
+}>) {
   const { t } = useLanguage();
   return (
     <>

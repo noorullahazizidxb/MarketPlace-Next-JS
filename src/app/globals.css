@@ -1380,7 +1380,7 @@
 
 .sidebar-brand-shimmer {
   position: absolute;
-  inset-x: 0;
+  inset-inline: 0;
   top: 0;
   height: 0.125rem;
   background: var(--brand-gradient);

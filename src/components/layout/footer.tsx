@@ -34,7 +34,7 @@ const accountLinks = [
 
 type FooterLink = (typeof exploreLinks)[number] | (typeof accountLinks)[number];
 
-function FooterLinkList({ links }: { links: readonly FooterLink[] }) {
+function FooterLinkList({ links }: Readonly<{ links: readonly FooterLink[] }>) {
   const { t } = useLanguage();
   return (
     <ul className="mt-[var(--space-gap)] space-y-1">
@@ -59,7 +59,7 @@ interface FooterProps {
 export default function Footer({
   variantOverride,
   products = DEVMINDS_PRODUCTS,
-}: FooterProps) {
+}: Readonly<FooterProps>) {
   const { locale, t } = useLanguage();
   const { variants } = useComponentVariants();
   const variant = variantOverride ?? variants.footer;

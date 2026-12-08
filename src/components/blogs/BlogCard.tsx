@@ -113,7 +113,7 @@ function getCategory(blog: Blog) {
   return blog.category?.name || blog.tags?.[0] || "Marketplace story";
 }
 
-function AuthorMeta({ blog, inverse = false }: { blog: Blog; inverse?: boolean }) {
+function AuthorMeta({ blog, inverse = false }: Readonly<{ blog: Blog; inverse?: boolean }>) {
   const authorId = blog.author?.id ?? blog.authorId ?? blog.userId;
   const authorName = blog.author?.fullName || blog.author?.name || "DevMinds contributor";
   const date = formatPublishedDate(blog.createdAt);

@@ -33,7 +33,7 @@ export function formatListingPrice(
 ): string | null {
   const raw = price == null ? "" : String(price).trim();
   if (!raw) return null;
-  const amount = Number(raw.replace(/,/g, ""));
+  const amount = Number(raw.replaceAll(",", ""));
   const text = Number.isFinite(amount)
     ? new Intl.NumberFormat(NUMBER_LOCALE[locale], { maximumFractionDigits: 2 }).format(amount)
     : raw;

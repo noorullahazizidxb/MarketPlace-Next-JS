@@ -26,7 +26,7 @@ interface DevmindsProductsProps {
 
 type GridStyle = CSSProperties & { "--dmp-cols": number };
 
-function ProductIcon({ product }: { product: DevmindsProduct }) {
+function ProductIcon({ product }: Readonly<{ product: DevmindsProduct }>) {
   return (
     <span className="dmp-icon" aria-hidden="true">
       {(["icon-light", "icon-dark"] as const).map((variant) => (
@@ -54,7 +54,7 @@ function ArrowIcon() {
   );
 }
 
-function CardBody({ product, copy, badge }: { product: DevmindsProduct; copy: ProductCopy; badge?: string }) {
+function CardBody({ product, copy, badge }: Readonly<{ product: DevmindsProduct; copy: ProductCopy; badge?: string }>) {
   return (
     <>
       <span className="dmp-head">
@@ -70,7 +70,7 @@ function CardBody({ product, copy, badge }: { product: DevmindsProduct; copy: Pr
 }
 
 /** "More from DevMinds" footer section: every deployed DevMinds app in two even rows on wide screens. */
-export function DevmindsProducts({ current, products }: DevmindsProductsProps) {
+export function DevmindsProducts({ current, products }: Readonly<DevmindsProductsProps>) {
   const { t, locale } = useLanguage();
   const english = locale === "en";
   const gridStyle: GridStyle = { "--dmp-cols": footerDesktopColumns(products.length) };

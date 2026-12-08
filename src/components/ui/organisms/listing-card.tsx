@@ -82,7 +82,7 @@ function ListingDialogShell({
   subtitle,
   className,
   children,
-}: {
+}: Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
   icon: ReactNode;
@@ -90,7 +90,7 @@ function ListingDialogShell({
   subtitle: string;
   className?: string;
   children: ReactNode;
-}) {
+}>) {
   const { t } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -139,11 +139,11 @@ function ContactDialog({
   listing,
   open,
   onOpenChange,
-}: {
+}: Readonly<{
   listing: Listing;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) {
+}>) {
   const { t } = useLanguage();
   const phone = listing.user?.contacts?.phone;
   const whatsapp = listing.user?.contacts?.whatsapp;
@@ -197,11 +197,11 @@ function RepresentativesDialog({
   listing,
   open,
   onOpenChange,
-}: {
+}: Readonly<{
   listing: Listing;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) {
+}>) {
   const { t } = useLanguage();
   const representatives = Array.isArray(listing.representatives)
     ? listing.representatives

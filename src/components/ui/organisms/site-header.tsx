@@ -114,7 +114,7 @@ export function SiteHeader({
   customerPortalUrl,
   labels = defaultLabels,
   direction = "ltr",
-}: SiteHeaderProps) {
+}: Readonly<SiteHeaderProps>) {
   const [searchOpen, setSearchOpen] = React.useState(false);
 
   React.useEffect(() => {

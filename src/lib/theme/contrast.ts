@@ -24,7 +24,7 @@ function parseAlpha(raw: string | undefined): number {
 
 function splitArgs(body: string): { parts: string[]; alpha?: string } {
   const [main, alpha] = body.split("/");
-  const parts = main.replace(/,/g, " ").trim().split(/\s+/);
+  const parts = main.replaceAll(",", " ").trim().split(/\s+/);
   if (alpha === undefined && parts.length === 4) return { parts: parts.slice(0, 3), alpha: parts[3] };
   return { parts, alpha };
 }

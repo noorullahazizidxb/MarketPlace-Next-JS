@@ -46,7 +46,7 @@ interface AppShellProps extends PropsWithChildren {
   devmindsProducts: readonly DevmindsProduct[];
 }
 
-export function AppShell({ children, devmindsProducts }: AppShellProps) {
+export function AppShell({ children, devmindsProducts }: Readonly<AppShellProps>) {
   const { isAdmin, user, loading, token } = useAuth();
   useRealtimeSocial(token ?? undefined);
   const appReady = useAppStore((s) => s.appReady);
