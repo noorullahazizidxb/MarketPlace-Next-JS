@@ -5,16 +5,28 @@ import "./devminds-products.css";
 import type { CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { reveal, revealGroup, revealViewport } from "@/lib/motion";
-import { DEVMINDS_PRODUCTS, LOGO_HEIGHT, footerDesktopColumns, productLogoSrc, type DevmindsProduct, type ProductSlug } from "@/lib/devminds-products";
+import { useLanguage } from "@/components/providers/language-provider";
+import { formatMessage } from "@/lib/i18n";
+import {
+  LOGO_HEIGHT,
+  footerDesktopColumns,
+  productCopy,
+  productLogoSrc,
+  type DevmindsProduct,
+  type ProductCopy,
+  type ProductSlug,
+} from "@/lib/devminds-products";
 
 interface DevmindsProductsProps {
   /** The product this app is; highlighted as "You are here". */
   current: ProductSlug;
+  /** Registry merged with CMS copy on the server (see loadDevmindsProducts). */
+  products: readonly DevmindsProduct[];
 }
 
 type GridStyle = CSSProperties & { "--dmp-cols": number };
 
-function ProductIcon({ product }: { product: DevmindsProduct }) {
+function ProductIcon({ product }: Readonly<{ product: DevmindsProduct }>) {
   return (
     <span className="dmp-icon" aria-hidden="true">
       {(["icon-light", "icon-dark"] as const).map((variant) => (
@@ -22,7 +34,7 @@ function ProductIcon({ product }: { product: DevmindsProduct }) {
         <img
           key={variant}
           className={`dmp-img ${variant === "icon-light" ? "dmp-light" : "dmp-dark"}`}
-          src={productLogoSrc(product.slug, variant)}
+          src={productLogoSrc(product.brandSlug, variant)}
           alt=""
           width={product.logoWidths[variant]}
           height={LOGO_HEIGHT}
@@ -42,26 +54,35 @@ function ArrowIcon() {
   );
 }
 
-function CardBody({ product, isCurrent }: { product: DevmindsProduct; isCurrent: boolean }) {
+function CardBody({ product, copy, badge }: Readonly<{ product: DevmindsProduct; copy: ProductCopy; badge?: string }>) {
   return (
     <>
-      <ProductIcon product={product} />
-      <span className="dmp-text">
-        <span className="dmp-name">{product.name}</span>
-        <span className="dmp-desc">{product.descriptor}</span>
-        {isCurrent && <span className="dmp-badge">You are here</span>}
+      <span className="dmp-head">
+        <ProductIcon product={product} />
+        {badge ? <span className="dmp-badge">{badge}</span> : <ArrowIcon />}
       </span>
-      {!isCurrent && <ArrowIcon />}
+      <span className="dmp-text">
+        <span className="dmp-name">{copy.name}</span>
+        <span className="dmp-desc">{copy.descriptor}</span>
+      </span>
     </>
   );
 }
 
-/** "More from DevMinds" footer section: every DevMinds product in two even rows. */
-export function DevmindsProducts({ current }: DevmindsProductsProps) {
-  const gridStyle: GridStyle = { "--dmp-cols": footerDesktopColumns(DEVMINDS_PRODUCTS.length) };
+/** "More from DevMinds" footer section: every deployed DevMinds app in two even rows on wide screens. */
+export function DevmindsProducts({ current, products }: Readonly<DevmindsProductsProps>) {
+  const { t, locale } = useLanguage();
+  const english = locale === "en";
+  const gridStyle: GridStyle = { "--dmp-cols": footerDesktopColumns(products.length) };
+  const currentLabel = t("devmindsYouAreHere");
+  const newTabLabel = t("opensInNewTab");
+
   return (
     <nav className="dmp" aria-labelledby="dmp-title">
-      <h2 id="dmp-title" className="dmp-title">More from DevMinds</h2>
+      <div className="dmp-header">
+        <h2 id="dmp-title" className="dmp-title">{t("moreFromDevminds")}</h2>
+        <p className="dmp-count">{formatMessage(t("devmindsLiveApps"), { n: products.length })}</p>
+      </div>
       <motion.ul
         className="dmp-grid"
         style={gridStyle}
@@ -70,21 +91,24 @@ export function DevmindsProducts({ current }: DevmindsProductsProps) {
         whileInView="visible"
         viewport={revealViewport}
       >
-        {DEVMINDS_PRODUCTS.map((product) => {
+        {products.map((product) => {
+          const copy = productCopy(product, english);
           const isCurrent = product.slug === current;
           return (
-            <motion.li
-              key={product.slug}
-              className="dmp-item"
-              variants={reveal}
-            >
+            <motion.li key={product.slug} className="dmp-item" variants={reveal}>
               {isCurrent ? (
                 <div className="dmp-card dmp-card--current" aria-current="page">
-                  <CardBody product={product} isCurrent />
+                  <CardBody product={product} copy={copy} badge={currentLabel} />
                 </div>
               ) : (
-                <a className="dmp-card" href={product.url} target="_blank" rel="noopener" aria-label={`${product.name}: ${product.descriptor} (opens in new tab)`}>
-                  <CardBody product={product} isCurrent={false} />
+                <a
+                  className="dmp-card"
+                  href={product.url}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`${copy.name}: ${copy.descriptor} (${newTabLabel})`}
+                >
+                  <CardBody product={product} copy={copy} />
                 </a>
               )}
             </motion.li>

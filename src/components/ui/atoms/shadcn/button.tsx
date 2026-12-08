@@ -10,20 +10,22 @@ import { cn } from "../../lib/cn";
  * Improvements over the base:
  *  - Font size uses clamp() via CSS vars from globals.css
  *  - Height is resolved from the responsive --ctrl-h token
- *  - Micro-interaction: active:scale-[0.97] on all variants
+ *  - Corners read --radius-button from the radius ladder in globals.css
+ *  - Micro-interaction: active:scale-[0.97] on all variants (off for reduced motion)
+ *  - `loading` disables the button, sets aria-busy and shows a spinner
  *  - New `brand` variant using the violet→indigo gradient token
  *  - Improved focus ring consistency
  */
 const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 whitespace-nowrap app-text-label",
-    "rounded-squircle",
-    "transition-all duration-200",
-    "active:scale-[0.97]",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "rounded-(--radius-button)",
+    "transition-[color,background-color,border-color,box-shadow,transform] duration-200",
+    "active:scale-[0.97] motion-reduce:active:scale-100",
+    "disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress",
     "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:app-icon-xs shrink-0 [&_svg]:shrink-0",
     "outline-none",
-    "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   ].join(" "),
   {
@@ -62,6 +64,22 @@ const buttonVariants = cva(
   },
 );
 
+type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>;
+
+const SPINNER_SIZE: Record<ButtonSize, string> = {
+  default: "app-icon-sm",
+  sm: "app-icon-xs",
+  lg: "app-icon-sm",
+  icon: "size-full",
+  xs: "app-icon-xs",
+};
+
+type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    loading?: boolean;
+  };
+
 function Button({
   className,
   variant,
@@ -72,15 +90,13 @@ function Button({
   children,
   style,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
-    loading?: boolean;
-  }) {
+}: Readonly<ButtonProps>) {
   const sharedProps = {
     "data-slot": "button" as const,
+    "data-variant": variant ?? "default",
     className: cn(buttonVariants({ variant, size }), className),
     disabled: disabled || loading,
+    "aria-busy": loading || undefined,
     style,
     ...props,
   };
@@ -94,14 +110,8 @@ function Button({
     <button {...sharedProps}>
       {loading ? (
         <Loader2
-          className={cn(
-            "animate-spin",
-            size === "xs" || size === "sm"
-              ? "app-icon-xs"
-              : size === "icon"
-                ? "size-full"
-                : "app-icon-sm",
-          )}
+          aria-hidden="true"
+          className={cn("animate-spin motion-reduce:animate-none", SPINNER_SIZE[size ?? "default"])}
         />
       ) : null}
       {children}

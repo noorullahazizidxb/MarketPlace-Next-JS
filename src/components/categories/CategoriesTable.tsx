@@ -11,6 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableStatusRow,
 } from "@/components/ui/atoms/shadcn/table";
 import {
   Dialog,
@@ -19,18 +20,21 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/atoms/shadcn/dialog";
-import { Plus, Search } from "lucide-react";
+import { Plus, RotateCcw, Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
+import { useLanguage } from "@/components/providers/language-provider";
 import { CategoryCreateWizard } from "./CategoryCreateWizard";
 
 interface Props {
   onChanged?: () => void;
 }
 
-export const CategoriesTable: React.FC<Props> = ({ onChanged }) => {
+export const CategoriesTable: React.FC<Readonly<Props>> = ({ onChanged }) => {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [openCreate, setOpenCreate] = useState(false);
-  const { flat, isLoading, reload } = useCategories();
+  const { flat, isLoading, error, reload } = useCategories();
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
     if (!q) return flat;
@@ -45,26 +49,30 @@ export const CategoriesTable: React.FC<Props> = ({ onChanged }) => {
     onChanged?.();
   };
 
+  const showError = !isLoading && Boolean(error);
+  const showEmpty = !isLoading && !error && filtered.length === 0;
+  const emptyMessage = query.trim() ? t("noCategoriesMatch") : t("noCategoriesYet");
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-3 items-center justify-between">
-        <div className="w-64 max-w-full">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="w-full sm:w-64">
           <TextInputField
-            label="Search categories"
+            label={t("searchCategories")}
             value={query}
             onChange={setQuery}
-            icon={<Search className="size-4" />}
+            icon={<Search className="size-4" aria-hidden />}
           />
         </div>
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
-            <Button size="sm" className="inline-flex items-center gap-1">
-              <Plus className="size-4" /> New Category
+            <Button size="md" LeftIcon={Plus}>
+              {t("newCategory")}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-xl md:w-[min(92vw,36rem)] lg:w-[min(92vw,36rem)] xl:w-[min(92vw,36rem)]">
             <DialogHeader>
-              <DialogTitle>Create Category</DialogTitle>
+              <DialogTitle>{t("createCategory")}</DialogTitle>
             </DialogHeader>
             <CategoryCreateWizard
               onCreated={refresh}
@@ -73,42 +81,56 @@ export const CategoriesTable: React.FC<Props> = ({ onChanged }) => {
           </DialogContent>
         </Dialog>
       </div>
-      <div className="space-y-4">
-        {isLoading && <p className="app-text-caption subtle">Loading categories…</p>}
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Category</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <AnimatePresence initial={false}>
-              {filtered.map((node) => (
-                <TableRow key={node.id} className="hover:bg-transparent border-0">
-                  <TableCell className="p-0 pb-4">
-                    <motion.div
-                      layout
-                      initial={{ opacity: 0, scale: 0.98 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.97 }}
-                      transition={{ duration: 0.25 }}
-                    >
-                      <CategoryRow
-                        node={node}
-                        depth={node.depth}
-                        onChanged={refresh}
-                      />
-                    </motion.div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </AnimatePresence>
-          </TableBody>
-        </Table>
-        {!isLoading && filtered.length === 0 && (
-          <p className="app-text-caption subtle">No categories match that search.</p>
-        )}
-      </div>
+      <Table label={t("categories")} containerClassName="border-0 bg-transparent">
+        <TableHeader className="bg-transparent backdrop-blur-none">
+          <TableRow className="hover:bg-transparent">
+            <TableHead>{t("categories")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading && (
+            <TableStatusRow colSpan={1} status="loading" rows={4}>
+              {t("loadingCategories")}
+            </TableStatusRow>
+          )}
+          {showError && (
+            <TableStatusRow colSpan={1} status="error">
+              <span className="flex flex-col items-center gap-3">
+                {t("categoriesLoadError")}
+                <Button variant="outline" size="sm" LeftIcon={RotateCcw} onClick={() => reload()}>
+                  {t("tryAgain")}
+                </Button>
+              </span>
+            </TableStatusRow>
+          )}
+          {showEmpty && (
+            <TableStatusRow colSpan={1} status="empty">
+              {emptyMessage}
+            </TableStatusRow>
+          )}
+          <AnimatePresence initial={false}>
+            {filtered.map((node) => (
+              <TableRow key={node.id} className="border-0 hover:bg-transparent">
+                <TableCell className="whitespace-normal p-0 pb-4">
+                  <motion.div
+                    layout
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: duration.base, ease: ease.out }}
+                  >
+                    <CategoryRow
+                      node={node}
+                      depth={node.depth}
+                      onChanged={refresh}
+                    />
+                  </motion.div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </AnimatePresence>
+        </TableBody>
+      </Table>
     </div>
   );
 };

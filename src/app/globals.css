@@ -114,11 +114,25 @@
   /* Base radius token — all others are computed from this */
   --radius: 0.625rem;
   /*
-   * Squircle geometry: corner-shape needs a large border-radius relative to the
-   * control size. Scale --radius by 125 so theme steps map as:
-   * 0rem→0, 0.3rem→37.5rem, 0.5rem→62.5rem, 0.75rem→93.75rem, 1rem→125rem.
+   * Radius ladder — every component reads its own step, all derived from
+   * --radius (theme "Radius" setting). The card/table appearance variants
+   * override --radius-card / --radius-table below, so one change reaches
+   * buttons, inputs, chips, cards, tables and dialogs alike.
    */
-  --squircle-radius: calc(var(--radius) * 125);
+  --radius-control: var(--radius);
+  --radius-button: var(--radius-control);
+  --radius-input: var(--radius-control);
+  /* Pill whenever the theme has any rounding; square when --radius is 0. */
+  --radius-chip: calc(var(--radius) * 100);
+  --radius-card: calc(var(--radius) * 1.6);
+  --radius-table: var(--radius-card);
+  --radius-dialog: calc(var(--radius-card) + 0.25rem);
+  /*
+   * Squircle corners (progressive enhancement): a squircle looks tighter than a
+   * circular arc of the same radius, so supporting browsers get a larger value
+   * and every other browser keeps the plain ladder step.
+   */
+  --squircle-radius: var(--radius-control);
 
   /* Colour palette — oklch for perceptually uniform colour */
   --background: oklch(1 0 0);
@@ -132,14 +146,14 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.535 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.6 0 0);
   --overlay-dark: oklch(0 0 0);
   --overlay-light: oklch(1 0 0);
 
@@ -158,7 +172,7 @@
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-ring: oklch(0.6 0 0);
 
   /* ─────────────────────────────────────────────────────────────────────────
              CANONICAL DESIGN TOKENS — one flat value per semantic level.
@@ -323,11 +337,11 @@
   --brand-foreground: oklch(0.985 0 0);
 
   /* Semantic marketplace tokens (from theme-data defaults) */
-  --success: oklch(0.55 0.16 155);
+  --success: oklch(0.52 0.16 155);
   --success-foreground: oklch(0.98 0 0);
-  --warning: oklch(0.75 0.15 70);
-  --warning-foreground: oklch(0.25 0.05 70);
-  --info: oklch(0.55 0.15 240);
+  --warning: oklch(0.56 0.14 65);
+  --warning-foreground: oklch(0.99 0 0);
+  --info: oklch(0.52 0.15 240);
   --info-foreground: oklch(0.98 0 0);
   --price: oklch(0.45 0.14 155);
   --price-highlight-bg: oklch(0.92 0.05 155);
@@ -417,7 +431,7 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive-foreground: oklch(0.145 0 0);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -428,7 +442,7 @@
   --chart-5: oklch(0.645 0.246 16.439);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary: oklch(0.555 0.22 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
@@ -639,7 +653,6 @@
 }
 
 @utility squircle {
-  corner-shape: squircle;
   border-radius: var(--squircle-radius);
 }
 
@@ -849,7 +862,7 @@
 /* ── Text overflow helper ── */
 @utility app-break-words {
   overflow-wrap: break-word;
-  word-break: break-word;
+  word-break: normal;
   white-space: normal;
 }
 
@@ -1015,23 +1028,29 @@
 /* Marketplace listings: 1 / sm:2 / md:5 / lg:5 / xl:6 — locked in CSS so columns cannot be purged. */
 @utility listing-marketplace-grid {
   display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--listing-grid-cols), minmax(0, 1fr));
   align-items: stretch;
+}
 
-  @media (width >= 40rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+:root {
+  --listing-grid-cols: 1;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --listing-grid-cols: 2;
   }
+}
 
-  @media (width >= 48rem) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+@media (width >= 48rem) {
+  :root {
+    --listing-grid-cols: 5;
   }
+}
 
-  @media (width >= 64rem) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  @media (width >= 80rem) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+@media (width >= 80rem) {
+  :root {
+    --listing-grid-cols: 6;
   }
 }
 
@@ -1367,7 +1386,7 @@
 
 .sidebar-brand-shimmer {
   position: absolute;
-  inset-x: 0;
+  inset-inline: 0;
   top: 0;
   height: 0.125rem;
   background: var(--brand-gradient);
@@ -1444,16 +1463,40 @@ textarea[data-slot="textarea"] {
 [data-slot="popover-trigger"],
 [data-slot="dropdown-menu-trigger"],
 [data-slot="select-trigger"],
-[data-slot="input"],
-[data-slot="badge"],
 [data-slot="search-trigger"],
 [role="combobox"],
-[type="button"],
-textarea[data-slot="textarea"],
 .app-density-stat-pill,
 .app-density-stat-tile-pad {
-  corner-shape: squircle;
-  border-radius: var(--squircle-radius);
+  border-radius: var(--radius-button);
+}
+[data-slot="input"],
+textarea[data-slot="textarea"] {
+  border-radius: var(--radius-input);
+}
+[data-slot="badge"] {
+  border-radius: var(--radius-chip);
+}
+@supports (corner-shape: squircle) {
+  :root {
+    --squircle-radius: calc(var(--radius-control) * 1.75);
+  }
+  [data-control-shell],
+  [data-slot="button"],
+  [data-slot="popover-trigger"],
+  [data-slot="dropdown-menu-trigger"],
+  [data-slot="select-trigger"],
+  [data-slot="search-trigger"],
+  [data-slot="input"],
+  textarea[data-slot="textarea"],
+  .rounded-squircle,
+  .squircle {
+    corner-shape: squircle;
+  }
+  [data-slot="button"],
+  [data-slot="input"],
+  textarea[data-slot="textarea"] {
+    border-radius: calc(var(--radius-control) * 1.75);
+  }
 }
 
 [data-slot="search-trigger"] {
@@ -1689,7 +1732,6 @@ html[lang="fa"] h6 {
 
 .rounded-squircle,
 .squircle {
-  corner-shape: squircle;
   border-radius: var(--squircle-radius);
 }
 
@@ -2038,7 +2080,8 @@ button[aria-label^="Go to slide"],
 .modern-navbar-grid {
   display: grid;
   width: min(100%, var(--app-content-width));
-  min-height: 4rem;
+  /* One bar height for every navbar variant; variants change shape, not size. */
+  min-height: var(--nav-bar-h, 4.25rem);
   margin-inline: auto;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -2048,7 +2091,8 @@ button[aria-label^="Go to slide"],
 
 @media (min-width: 1024px) {
   .modern-navbar-grid {
-    grid-template-columns: minmax(12rem, 1fr) auto minmax(12rem, 1fr);
+    /* Side tracks grow to their content so the account cluster never slides under the centred nav. */
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   }
 }
 
@@ -2232,6 +2276,19 @@ html[data-theme="dark"] .theme-logo-dark {
 
 .app-nav-link:hover {
   transform: translateY(-1px);
+}
+
+.app-nav-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-nav-link,
+  .app-nav-link:hover {
+    transition: none;
+    transform: none;
+  }
 }
 
 @utility shadow-token-sm {
@@ -2429,14 +2486,13 @@ html[data-appearance-preview="true"] {
   box-shadow: 0 14px 40px -24px color-mix(in oklch, var(--foreground) 35%, transparent);
 }
 .modern-navbar-pill .modern-navbar-grid { width: 100%; padding-inline: 1rem 0.75rem; }
-.modern-navbar-pill > nav[aria-label="Marketplace categories"] { padding-bottom: 0.6rem; }
-.modern-navbar :is(.app-nav-theme, a[href="/sign-in"]) { border-radius: 999px; }
-.modern-navbar .modern-navbar-grid > div:last-child :is(.glass, a[href="/sign-in"]) { border-radius: 999px; }
+.modern-navbar-pill .app-nav-categories { padding-bottom: 0.6rem; }
+.modern-navbar :is(.app-nav-theme, a[href="/sign-in"], a[href="/sign-up"]) { border-radius: 999px; }
+.modern-navbar .modern-navbar-grid > div:last-child :is(.glass, a[href="/sign-in"], a[href="/sign-up"]) { border-radius: 999px; }
 /* Active link underline (incl. its layout animation): accent token, every variant. */
 .modern-navbar .app-nav-link > span.absolute { background: var(--accent); }
 
 /* DevMinds (devminds.net) */
-.nav-v-devminds .modern-navbar-grid { min-height: 4.4rem; }
 .nav-v-devminds .app-nav-tray {
   gap: 0.25rem;
   padding: 0.3rem;
@@ -2448,11 +2504,10 @@ html[data-appearance-preview="true"] {
 .nav-v-devminds .app-nav-link { padding-inline: 1rem; font-weight: 600; background: transparent !important; }
 .nav-v-devminds .app-nav-link svg { display: none; }
 .nav-v-devminds .app-nav-link.is-active { color: var(--foreground); }
-.nav-v-devminds .app-nav-link > span.absolute { left: 1rem; right: 1rem; bottom: 0.3rem; }
+.nav-v-devminds .app-nav-link > span.absolute { inset-inline: 1rem; bottom: 0.3rem; }
 
 /* V1 (devminds.net/v1) */
-.nav-v-v1 .modern-navbar-pill { --nav-pill-radius: 2.25rem; box-shadow: 0 12px 45px rgb(0 0 0 / 0.16); }
-.nav-v-v1 .modern-navbar-grid { min-height: 4.6rem; }
+.nav-v-v1 .modern-navbar-pill { --nav-pill-radius: 2.25rem; box-shadow: 0 12px 45px color-mix(in oklch, var(--foreground) 16%, transparent); }
 .nav-v-v1 .app-nav-tray {
   gap: 0.3rem;
   padding: 0.25rem;
@@ -2467,13 +2522,12 @@ html[data-appearance-preview="true"] {
   color: var(--background);
   background: var(--foreground) !important;
 }
-.nav-v-v1 .app-nav-link > span.absolute { left: 0.95rem; right: 0.95rem; bottom: 0.25rem; }
+.nav-v-v1 .app-nav-link > span.absolute { inset-inline: 0.95rem; bottom: 0.25rem; }
 .nav-v-v1 .modern-navbar-grid > div:last-child :is(.glass, .app-nav-theme) { transition: transform 0.3s ease; }
 .nav-v-v1 .modern-navbar-grid > div:last-child :is(.glass, .app-nav-theme):hover { transform: rotate(8deg) scale(1.04); }
 
 /* V2 (devminds.net/v2): squircle */
-.nav-v-v2 .modern-navbar-pill { --nav-pill-radius: 1.25rem; box-shadow: 0 18px 50px -34px #000; }
-.nav-v-v2 .modern-navbar-grid { min-height: 4.6rem; }
+.nav-v-v2 .modern-navbar-pill { --nav-pill-radius: 1.25rem; box-shadow: 0 18px 50px -34px var(--foreground); }
 .nav-v-v2 .app-nav-tray {
   gap: 0.25rem;
   padding: 0.25rem;
@@ -2487,15 +2541,14 @@ html[data-appearance-preview="true"] {
 .nav-v-v2 .app-nav-link.is-active {
   color: var(--primary);
   background: color-mix(in oklch, var(--primary) 14%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--background) 18%, transparent);
 }
-.nav-v-v2 .app-nav-link > span.absolute { left: 0.9rem; right: 0.9rem; bottom: 0.2rem; }
-.nav-v-v2 :is(.app-nav-theme, a[href="/sign-in"]),
-.nav-v-v2 .modern-navbar-grid > div:last-child :is(.glass, a[href="/sign-in"]) { border-radius: 0.875rem; }
+.nav-v-v2 .app-nav-link > span.absolute { inset-inline: 0.9rem; bottom: 0.2rem; }
+.nav-v-v2 :is(.app-nav-theme, a[href="/sign-in"], a[href="/sign-up"]),
+.nav-v-v2 .modern-navbar-grid > div:last-child :is(.glass, a[href="/sign-in"], a[href="/sign-up"]) { border-radius: 0.875rem; }
 .nav-v-v2 .modern-navbar-grid > div:last-child :is(.glass, .app-nav-theme):hover { transform: translateY(-2px); }
 
 /* Standard: flat text links + underline, pill form */
-.nav-v-standard .modern-navbar-grid { min-height: 4rem; }
 .nav-v-standard .app-nav-tray { gap: 2rem; }
 .nav-v-standard .app-nav-link {
   min-height: 2rem;
@@ -2507,30 +2560,25 @@ html[data-appearance-preview="true"] {
   transform: none !important;
 }
 .nav-v-standard .app-nav-link svg { display: none; }
-.nav-v-standard .app-nav-link > span.absolute { left: 0; right: 0; bottom: -0.1rem; }
+.nav-v-standard .app-nav-link > span.absolute { inset-inline: 0; bottom: -0.1rem; }
 
 /* Full width: widest pill */
 .nav-v-fullwidth .modern-navbar-pill { width: calc(100% - 0.75rem); --nav-pill-radius: 1.5rem; }
 
 /* ───────────────────────── Card / table border-radius variants ─────────────────────────
-   Set on <html data-card-radius / data-table-radius> by ComponentRadiusSync; "default" = untouched. */
-html[data-card-radius="none"] { --cv-card-radius: 0px; }
-html[data-card-radius="sm"] { --cv-card-radius: 0.375rem; }
-html[data-card-radius="md"] { --cv-card-radius: 0.75rem; }
-html[data-card-radius="lg"] { --cv-card-radius: 1.25rem; }
-html[data-card-radius="xl"] { --cv-card-radius: 2rem; }
-html[data-card-radius]:not([data-card-radius="default"])
-  :is(.app-card, [data-slot="card"], main [class*="bg-card"][class*="rounded"]:not([class*="rounded-full"]), main article.rounded-xl, main article.rounded-2xl, main article.rounded-3xl) {
-  border-radius: var(--cv-card-radius) !important;
-}
-html[data-table-radius="none"] { --cv-table-radius: 0px; }
-html[data-table-radius="sm"] { --cv-table-radius: 0.375rem; }
-html[data-table-radius="md"] { --cv-table-radius: 0.75rem; }
-html[data-table-radius="lg"] { --cv-table-radius: 1.25rem; }
-html[data-table-radius="xl"] { --cv-table-radius: 2rem; }
-html[data-table-radius]:not([data-table-radius="default"])
-  :is([data-slot="table-container"], [role="region"]:has(> table), .app-table) {
-  border-radius: var(--cv-table-radius) !important;
-  overflow: auto;
-  border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
+   Set on <html data-card-radius / data-table-radius> by ComponentRadiusSync. "default" keeps
+   the ladder step derived from --radius; any other value pins that step. Components read
+   --radius-card / --radius-table, so no selector overrides are needed. */
+html[data-card-radius="none"] { --radius-card: 0px; }
+html[data-card-radius="sm"] { --radius-card: 0.375rem; }
+html[data-card-radius="md"] { --radius-card: 0.75rem; }
+html[data-card-radius="lg"] { --radius-card: 1.25rem; }
+html[data-card-radius="xl"] { --radius-card: 2rem; }
+html[data-table-radius="none"] { --radius-table: 0px; }
+html[data-table-radius="sm"] { --radius-table: 0.375rem; }
+html[data-table-radius="md"] { --radius-table: 0.75rem; }
+html[data-table-radius="lg"] { --radius-table: 1.25rem; }
+html[data-table-radius="xl"] { --radius-table: 2rem; }
+.app-card {
+  border-radius: var(--radius-card);
 }

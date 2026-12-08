@@ -13,11 +13,11 @@ import {
   Tag,
   Calendar,
   Share2,
-  Heart,
-  Flag,
   MessageCircle,
   User,
   Phone,
+  SearchX,
+  ShieldCheck,
   Copy,
   Check,
   CloudOff,
@@ -35,11 +35,11 @@ import { setCachedToken } from "@/lib/axiosClient";
 import Image from "next/image";
 import { useLanguage } from "@/components/providers/language-provider";
 import { RelatedListingsSlider } from "@/components/listings/RelatedListingsSlider";
-import { listingPlaceholderImages } from "@/lib/public-images";
 import { AnimatePresence, motion } from "framer-motion";
 import { ListingDetailSkeleton } from "@/components/skeletons/ListingDetailSkeleton";
 import { RevealGroup, RevealItem } from "@/components/ui/atoms/reveal";
 import { swap } from "@/lib/motion";
+import { formatListingPrice } from "@/lib/listing-card-model";
 import { toastError, toastSuccess } from "@/lib/toast";
 
 export default function ListingDetailsPage() {
@@ -48,6 +48,52 @@ export default function ListingDetailsPage() {
       <ListingDetailsContent />
     </Suspense>
   );
+}
+
+/** Fields of GET /listings/:id that this page reads. */
+type ListingDetail = {
+  id: string | number;
+  title?: string;
+  description?: string | null;
+  price?: string | number | null;
+  currency?: string | null;
+  listingType?: string | null;
+  status?: string | null;
+  location?: string | null;
+  categoryId?: string | number | null;
+  category?: { id?: string | number | null; name?: string | null } | null;
+  images?: { url?: string | null; alt?: string | null }[];
+  feedbacks?: any[];
+  averageRating?: number | null;
+  reviewCount?: number | null;
+  contactVisibility?: string | null;
+  representatives?: any[];
+  user?: any;
+  createdAt?: string;
+  updatedAt?: string;
+  approvedAt?: string;
+  expiresAt?: string;
+};
+
+/** Native share sheet where available, otherwise copies the link (with toast feedback). */
+function useShareLink(pageUrl: string) {
+  const { t } = useLanguage();
+  return async () => {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ url: pageUrl });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(pageUrl);
+      toastSuccess(t("linkCopied"));
+    } catch {
+      toastError(t("linkCopyFailed"));
+    }
+  };
 }
 
 function ListingDetailsContent() {
@@ -59,7 +105,7 @@ function ListingDetailsContent() {
     error,
     mutate,
     refetch,
-  } = useApiGet<any>(["listing", id], `/listings/${id}`);
+  } = useApiGet<ListingDetail | null>(["listing", id], `/listings/${id}`);
   const { user } = useAuth();
 
   const images: { url?: string | null; alt?: string | null }[] = Array.isArray(
@@ -79,37 +125,34 @@ function ListingDetailsContent() {
     return window.location.href;
   }, []);
 
+  const notFound = !isLoading && !error && !listing;
+  const detail = isLoading || error ? null : listing ?? null;
+
   return (
     <div className="space-y-[var(--space-section)] app-shell-page" data-app-page="listing-detail">
-      {isLoading ? (
-        <ListingDetailSkeleton />
-      ) : (
+      {isLoading && <ListingDetailSkeleton />}
+      {!isLoading && (
         <header className="space-y-3">
-          <Link
-            href="/listings"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 app-text-label font-medium text-muted-foreground transition-colors hover:border-primary/35 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <ArrowLeft className="app-icon-sm rtl:-scale-x-100" aria-hidden /> {t("backToListings")}
-          </Link>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h1 className="heading-xl min-w-0 break-words">
-              {listing?.title ?? t("listing")}
-            </h1>
-            {avgRating > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/30 px-2.5 py-1 app-text-body">
-                <Stars count={Math.round(avgRating)} />
-                <span className="app-text-caption tabular-nums">
-                  {avgRating.toFixed(1)} ({reviewCount})
+          <BackToListings />
+          {detail && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <h1 className="heading-xl min-w-0 break-words">{detail.title ?? t("listing")}</h1>
+              {avgRating > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-(--radius-chip) border border-border bg-muted/30 px-3 py-1 app-text-body">
+                  <Stars count={Math.round(avgRating)} />
+                  <span className="app-text-caption tabular-nums">
+                    {avgRating.toFixed(1)} ({reviewCount})
+                  </span>
                 </span>
-              </span>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </header>
       )}
       {error && (
         <div
           role="alert"
-          className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-destructive/25 bg-destructive/5 p-4 sm:flex-row sm:items-center"
+          className="flex flex-col items-start justify-between gap-3 rounded-(--radius-card) border border-destructive/25 bg-destructive/5 p-4 sm:flex-row sm:items-center"
         >
           <div className="flex items-start gap-3">
             <CloudOff className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
@@ -123,77 +166,48 @@ function ListingDetailsContent() {
           </Button>
         </div>
       )}
-      {!isLoading && !error && (
+      {notFound && <ListingNotFound />}
+      {detail && (
         <div className="grid grid-cols-1 gap-[var(--space-section)] lg:grid-cols-3">
-          <div className="space-y-[var(--space-gap)] lg:col-span-2">
-            <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)]/80 backdrop-blur overflow-hidden">
+          <div className="min-w-0 space-y-[var(--space-gap)] lg:col-span-2">
+            <div className="overflow-hidden rounded-(--radius-card) border border-border bg-card/80 backdrop-blur">
               <ImageSlider images={images} aspect="4/3" firstSlideIsPriority />
             </div>
-            <div className="card p-[var(--space-card)] space-y-[var(--space-gap)]">
-              <div className="flex flex-wrap items-center gap-3">
-                {listing?.price && (
-                  <div className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3 py-1.5 app-text-heading-sm font-semibold tabular-nums text-foreground">
-                    <CreditCard className="app-icon-md text-primary" aria-hidden />
-                    {listing.price} {listing.currency}
-                  </div>
-                )}
-                {listing?.listingType && (
-                  <span className="app-text-caption px-2 py-1 rounded-full bg-[var(--foreground)]/10 border border-[var(--border)]">
-                    {listing.listingType}
-                  </span>
-                )}
-                {listing?.status && (
-                  <span className="inline-flex items-center gap-1 app-text-caption px-2 py-1 rounded-full border border-[var(--border)] bg-[var(--muted)]/10">
-                    <BadgeCheck className="app-icon-xs" /> {listing.status}
-                  </span>
-                )}
-                {listing?.location && (
-                  <span className="inline-flex items-center gap-1 app-text-body subtle">
-                    <MapPin className="app-icon-sm" /> {listing.location}
-                  </span>
-                )}
-                {listing?.category?.name && (
-                  <span className="inline-flex items-center gap-1 app-text-body subtle">
-                    <Tag className="app-icon-sm" /> {listing.category.name}
-                  </span>
-                )}
-              </div>
-              {listing?.description && (
-                <p className="app-text-body leading-relaxed text-[var(--foreground)]/80">
-                  {listing.description}
-                </p>
+            <section className="card space-y-[var(--space-gap)] p-[var(--space-card)]" aria-label={t("listingDetails")}>
+              {detail.description && (
+                <p className="app-text-body leading-relaxed text-foreground/85">{detail.description}</p>
               )}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 app-text-caption">
-                {listing?.createdAt && (
+                {detail.createdAt && (
                   <InfoPill
                     icon={<Calendar className="app-icon-xs" />}
                     label={t("created")}
-                    value={new Date(listing.createdAt).toLocaleDateString()}
+                    value={new Date(detail.createdAt).toLocaleDateString()}
                   />
                 )}
-                {listing?.updatedAt && (
+                {detail.updatedAt && (
                   <InfoPill
                     icon={<Calendar className="app-icon-xs" />}
                     label={t("updated") || "Updated"}
-                    value={new Date(listing.updatedAt).toLocaleDateString()}
+                    value={new Date(detail.updatedAt).toLocaleDateString()}
                   />
                 )}
-                {listing?.approvedAt && (
+                {detail.approvedAt && (
                   <InfoPill
                     icon={<Calendar className="app-icon-xs" />}
                     label={t("approvedAt") || "Approved"}
-                    value={new Date(listing.approvedAt).toLocaleDateString()}
+                    value={new Date(detail.approvedAt).toLocaleDateString()}
                   />
                 )}
-                {listing?.expiresAt && (
+                {detail.expiresAt && (
                   <InfoPill
                     icon={<Calendar className="app-icon-xs" />}
                     label={t("expires")}
-                    value={new Date(listing.expiresAt).toLocaleDateString()}
+                    value={new Date(detail.expiresAt).toLocaleDateString()}
                   />
                 )}
               </div>
-            </div>
+            </section>
 
             {/* Detail page advertisement slot 1 */}
             <DetailAdSlot placement="DETAIL_PAGE_1ST" />
@@ -224,41 +238,179 @@ function ListingDetailsContent() {
             <FeedbacksSection feedbacks={feedbacks} />
             {/* Detail page advertisement slot 2 */}
             <DetailAdSlot placement="DETAIL_PAGE_2ND" />
+            <section aria-label={t("moreForThisListing")} className="grid gap-[var(--space-gap)] sm:grid-cols-2">
+              <NewsletterCard />
+              <QRCard url={pageUrl} />
+            </section>
           </div>
 
-          <RevealGroup className="space-y-[var(--space-gap)]">
-            <RevealItem>
-              {contactHidden ? (
-                <RepresentativesCard reps={listing?.representatives || []} />
-              ) : (
-                <SellerCard user={listing?.user} />
-              )}
-            </RevealItem>
-            <RevealItem>
-              <ActionsCard pageUrl={pageUrl} />
-            </RevealItem>
-            <RevealItem>
-              <NewsletterCard />
-            </RevealItem>
-            <RevealItem>
-              <QRCard url={pageUrl} />
-            </RevealItem>
-            {/* Sidebar large ad slot (DETAIL_PAGE_SIDEBAR) */}
-            <DetailAdSlot placement="DETAIL_PAGE_SIDEBAR" />
-          </RevealGroup>
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start" aria-label={t("listingActions")}>
+            <RevealGroup className="space-y-[var(--space-gap)]">
+              <RevealItem>
+                <ListingSummary listing={detail} contactHidden={contactHidden} pageUrl={pageUrl} />
+              </RevealItem>
+              <RevealItem>
+                <div id="listing-contact" className="scroll-mt-28">
+                  {contactHidden ? (
+                    <RepresentativesCard reps={detail.representatives || []} />
+                  ) : (
+                    <SellerCard user={detail.user} />
+                  )}
+                </div>
+              </RevealItem>
+              <RevealItem>
+                <ActionsCard pageUrl={pageUrl} />
+              </RevealItem>
+              {/* Sidebar large ad slot (DETAIL_PAGE_SIDEBAR) */}
+              <DetailAdSlot placement="DETAIL_PAGE_SIDEBAR" />
+            </RevealGroup>
+          </aside>
         </div>
       )}
       {/* Related listings by category */}
-      {!!listing?.category?.id && (
+      {detail && !!detail.category?.id && (
         <RelatedListingsSlider
-          categoryId={(listing as any).categoryId ?? listing.category.id}
+          categoryId={detail.categoryId ?? detail.category.id}
           currentId={String(id)}
           title={t("relatedListings")}
         />
       )}
+      {detail && <MobileActionBar listing={detail} contactHidden={contactHidden} pageUrl={pageUrl} />}
     </div>
   );
 }
+
+function BackToListings() {
+  const { t } = useLanguage();
+  return (
+    <Link
+      href="/listings"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-(--radius-button) border border-border bg-card/70 px-3 app-text-label font-medium text-muted-foreground transition-colors hover:border-primary/35 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      <ArrowLeft className="app-icon-sm rtl:-scale-x-100" aria-hidden /> {t("backToListings")}
+    </Link>
+  );
+}
+
+function ListingNotFound() {
+  const { t } = useLanguage();
+  return (
+    <section
+      aria-labelledby="listing-not-found"
+      className="grid min-h-72 place-items-center rounded-(--radius-card) border border-dashed border-border bg-muted/15 p-6 text-center"
+    >
+      <div>
+        <span className="mx-auto grid size-12 place-items-center rounded-(--radius-card) bg-primary/10 text-primary">
+          <SearchX className="size-5" aria-hidden />
+        </span>
+        <h1 id="listing-not-found" className="mt-4 app-text-heading-sm font-semibold">
+          {t("listingNotFoundTitle")}
+        </h1>
+        <p className="mx-auto mt-2 max-w-md app-text-body text-muted-foreground">{t("listingNotFoundBody")}</p>
+      </div>
+    </section>
+  );
+}
+
+type SummaryProps = Readonly<{ listing: ListingDetail; contactHidden: boolean; pageUrl: string }>;
+
+function useListingPrice(listing: ListingDetail): string | null {
+  const { locale } = useLanguage();
+  return formatListingPrice(listing.price, listing.currency, locale);
+}
+
+function PrimaryContactLink({ contactHidden, className }: Readonly<{ contactHidden: boolean; className?: string }>) {
+  const { t } = useLanguage();
+  const Icon = contactHidden ? ShieldCheck : Phone;
+  return (
+    <Button asChild size="lg" className={className}>
+      <a href="#listing-contact">
+        <Icon className="app-icon-sm" aria-hidden />
+        {contactHidden ? t("chooseRepresentative") : t("contactSeller")}
+      </a>
+    </Button>
+  );
+}
+
+function ShareButton({ pageUrl }: Readonly<{ pageUrl: string }>) {
+  const { t } = useLanguage();
+  const share = useShareLink(pageUrl);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      aria-label={t("shareText")}
+      onClick={() => void share()}
+      className="size-11 shrink-0 p-2.5"
+    >
+      <Share2 className="app-icon-sm" aria-hidden />
+    </Button>
+  );
+}
+
+/** Price, key facts and the primary action — the first thing in the sticky desktop panel. */
+function ListingSummary({ listing, contactHidden, pageUrl }: SummaryProps) {
+  const { t } = useLanguage();
+  const price = useListingPrice(listing);
+  return (
+    <section className="card space-y-4 p-[var(--space-card)]" aria-label={t("price")}>
+      <div>
+        <p className="app-text-micro font-semibold uppercase tracking-wide text-muted-foreground">{t("price")}</p>
+        <p className="mt-1 flex items-center gap-2 app-text-heading font-bold tabular-nums text-price">
+          <CreditCard className="app-icon-md shrink-0" aria-hidden />
+          {price ?? t("contactSeller")}
+        </p>
+      </div>
+      <ul className="flex flex-wrap gap-2">
+        {listing.listingType && (
+          <li className="rounded-(--radius-chip) border border-primary/25 bg-primary/10 px-3 py-1 app-text-caption font-semibold text-primary">
+            {listing.listingType}
+          </li>
+        )}
+        {listing.status && (
+          <li className="inline-flex items-center gap-1 rounded-(--radius-chip) border border-border bg-muted/40 px-3 py-1 app-text-caption">
+            <BadgeCheck className="app-icon-xs text-success" aria-hidden /> {listing.status}
+          </li>
+        )}
+        {listing.location && (
+          <li className="inline-flex items-center gap-1 rounded-(--radius-chip) border border-border px-3 py-1 app-text-caption text-muted-foreground">
+            <MapPin className="app-icon-xs text-primary" aria-hidden /> {listing.location}
+          </li>
+        )}
+        {listing.category?.name && (
+          <li className="inline-flex items-center gap-1 rounded-(--radius-chip) border border-border px-3 py-1 app-text-caption text-muted-foreground">
+            <Tag className="app-icon-xs text-primary" aria-hidden /> {listing.category.name}
+          </li>
+        )}
+      </ul>
+      <div className="flex gap-2">
+        <PrimaryContactLink contactHidden={contactHidden} className="flex-1" />
+        <ShareButton pageUrl={pageUrl} />
+      </div>
+    </section>
+  );
+}
+
+/** Mobile/tablet: price + primary action pinned above the bottom navigation. */
+function MobileActionBar({ listing, contactHidden, pageUrl }: SummaryProps) {
+  const { t } = useLanguage();
+  const price = useListingPrice(listing);
+  return (
+    <section
+      aria-label={t("listingActions")}
+      className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 -mx-1 flex items-center gap-3 rounded-(--radius-card) border border-border bg-background/92 p-3 shadow-lg backdrop-blur-md md:bottom-4 lg:hidden"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="app-text-micro text-muted-foreground">{t("price")}</p>
+        <p className="truncate app-text-label font-bold tabular-nums text-price">{price ?? t("contactSeller")}</p>
+      </div>
+      <ShareButton pageUrl={pageUrl} />
+      <PrimaryContactLink contactHidden={contactHidden} className="shrink-0" />
+    </section>
+  );
+}
+
 function InfoPill({
   icon,
   label,
@@ -444,15 +596,7 @@ function ActionsCard({ pageUrl }: { pageUrl: string }) {
       toastError(t("linkCopyFailed"));
     }
   };
-  const share = async () => {
-    if ((navigator as any).share) {
-      try {
-        await (navigator as any).share({ url: pageUrl });
-      } catch { }
-    } else {
-      void copy();
-    }
-  };
+  const share = useShareLink(pageUrl);
   return (
     <div className="card p-[var(--space-card)] space-y-3">
       <h3 className="font-semibold flex items-center gap-2">
@@ -483,12 +627,6 @@ function ActionsCard({ pageUrl }: { pageUrl: string }) {
             </AnimatePresence>
           </span>
           {copied ? t("linkCopied") : t("copyLink")}
-        </Button>
-        <Button size="sm" variant="ghost" className="w-full">
-          <Heart className="app-icon-sm" /> {t("save")}
-        </Button>
-        <Button size="sm" variant="ghost" className="w-full">
-          <Flag className="app-icon-sm" /> {t("report") || "Report"}
         </Button>
       </div>
     </div>
@@ -623,34 +761,6 @@ function getInitials(name: string) {
   const first = parts[0]?.[0] || "";
   const last = parts[1]?.[0] || "";
   return (first + last).toUpperCase() || (first || "A").toUpperCase();
-}
-
-function AdPlaceholder({ index }: { index: number }) {
-  const urls = listingPlaceholderImages.compact;
-  const url = urls[index % urls.length];
-  return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-      <div className="h-[150px] w-full">
-        <div className="relative h-full w-full">
-          <Image src={url} alt="Advertisement" className="object-cover" fill />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function LargeAdPlaceholder() {
-  const urls = listingPlaceholderImages.large;
-  const url = urls[0];
-  return (
-    <div className="w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-      <div className="w-full h-[800px]">
-        <div className="relative h-full w-full">
-          <Image src={url} alt="Advertisement" className="object-cover" fill />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function FeedbackCreateForm({

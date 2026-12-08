@@ -1,9 +1,12 @@
 "use client";
 import React from "react";
 import { Skeleton } from "./SkeletonPrimitives";
-import { LISTING_GRID_CLASS } from "@/lib/listing-grid";
+import { LISTING_VARIANT_GRID } from "@/lib/listing-card-model";
+import { ListingCardSkeleton } from "@/components/ui/organisms/listing-card-skeleton";
+import { useListingCardVariant } from "@/components/ui/organisms/listing-card-selector";
 
 export function HomeSkeleton() {
+  const variant = useListingCardVariant();
   return (
     <div className="min-h-screen space-y-8 pb-16">
       {/* Hero banner */}
@@ -38,25 +41,9 @@ export function HomeSkeleton() {
       </div>
 
       {/* Cards grid */}
-      <div className={LISTING_GRID_CLASS}>
-        {Array.from({ length: 10 }).map((_, i) => (
-          <div
-            key={i}
-            className="overflow-hidden rounded-2xl border border-[var(--border)]/40 bg-[var(--card)]/80 backdrop-blur-xl"
-          >
-            <Skeleton className="aspect-[3/2] w-full rounded-none" />
-            <div className="space-y-2 p-3">
-              <div className="flex items-start justify-between gap-2">
-                <Skeleton className="h-4 w-2/3 rounded-lg" />
-                <Skeleton className="h-4 w-10 rounded-lg" />
-              </div>
-              <Skeleton className="h-3 w-full rounded-lg" />
-              <div className="flex items-center gap-1.5 pt-1">
-                <Skeleton className="h-8 flex-1 rounded-lg" />
-                <Skeleton className="size-8 rounded-lg" />
-              </div>
-            </div>
-          </div>
+      <div className={LISTING_VARIANT_GRID[variant]}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <ListingCardSkeleton key={i} variant={variant} />
         ))}
       </div>
     </div>

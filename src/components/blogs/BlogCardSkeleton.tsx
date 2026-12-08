@@ -23,7 +23,7 @@ export function BlogCardSkeleton({
     return (
       <article
         aria-hidden="true"
-        className="relative overflow-hidden rounded-[1.5rem] border border-border/60 bg-card"
+        className="relative overflow-hidden rounded-(--radius-card) border border-border/60 bg-card"
       >
         <Skeleton className={cn("w-full rounded-none", imgHeight)} />
         <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-5">
@@ -47,7 +47,7 @@ export function BlogCardSkeleton({
   return (
     <article
       aria-hidden="true"
-      className="relative flex h-full flex-col overflow-hidden rounded-[1.35rem] border border-border/60 bg-card"
+      className="relative flex h-full flex-col overflow-hidden rounded-(--radius-card) border border-border/60 bg-card"
     >
       {/* Image area */}
       <div className={cn("relative w-full bg-muted/40", imgHeight)}>

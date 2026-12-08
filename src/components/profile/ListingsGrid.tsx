@@ -17,7 +17,7 @@ export default function ListingsGrid({ listings }: { listings: Listing[] }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
           whileHover={{ y: -4, transition: { duration: 0.2 } }}
-          className="group relative overflow-hidden rounded-[1.5rem] border border-border/[0.07] bg-card/90 backdrop-blur-xl shadow-token-lg hover:shadow-token-lg transition-shadow duration-300"
+          className="group relative overflow-hidden rounded-(--radius-card) border border-border/[0.07] bg-card/90 backdrop-blur-xl shadow-token-lg hover:shadow-token-lg transition-shadow duration-300"
         >
           {/* Top shimmer line */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-overlay-light/20 to-transparent z-10" />

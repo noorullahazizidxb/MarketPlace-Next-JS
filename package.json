@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import ./tests/setup/register-paths.mjs --test tests/*.test.ts",
     "deploy:vercel": "bash ./scripts/deploy-vercel.sh",
     "docker:build": "bash ./scripts/docker-build.sh",
     "ubuntu:bootstrap": "bash ./scripts/ubuntu-bootstrap.sh",

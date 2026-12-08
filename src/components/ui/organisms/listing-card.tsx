@@ -21,6 +21,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { listingFallbackImage, type AssetImage } from "@/lib/assets";
 import { cn } from "@/lib/cn";
 import { hoverLift, reveal, revealViewport } from "@/lib/motion";
+import { formatListingPrice, listingHref } from "@/lib/listing-card-model";
 
 type Representative = {
   representative?: {
@@ -81,7 +82,7 @@ function ListingDialogShell({
   subtitle,
   className,
   children,
-}: {
+}: Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
   icon: ReactNode;
@@ -89,7 +90,7 @@ function ListingDialogShell({
   subtitle: string;
   className?: string;
   children: ReactNode;
-}) {
+}>) {
   const { t } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -138,11 +139,11 @@ function ContactDialog({
   listing,
   open,
   onOpenChange,
-}: {
+}: Readonly<{
   listing: Listing;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) {
+}>) {
   const { t } = useLanguage();
   const phone = listing.user?.contacts?.phone;
   const whatsapp = listing.user?.contacts?.whatsapp;
@@ -196,11 +197,11 @@ function RepresentativesDialog({
   listing,
   open,
   onOpenChange,
-}: {
+}: Readonly<{
   listing: Listing;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) {
+}>) {
   const { t } = useLanguage();
   const representatives = Array.isArray(listing.representatives)
     ? listing.representatives
@@ -264,13 +265,13 @@ export function ListingCard({
   cleanImageOverlayOnEngage = false,
   priority = false,
   className,
-}: {
+}: Readonly<{
   listing: Listing;
   cleanImageOverlayOnEngage?: boolean;
   priority?: boolean;
   className?: string;
-}) {
-  const { t } = useLanguage();
+}>) {
+  const { t, locale } = useLanguage();
   const [contactOpen, setContactOpen] = useState(false);
   const [representativesOpen, setRepresentativesOpen] = useState(false);
   const [isImageEngaged, setIsImageEngaged] = useState(false);
@@ -280,9 +281,7 @@ export function ListingCard({
     typeof listing.averageRating === "number" ? listing.averageRating : null;
   const reviews =
     typeof listing.reviewCount === "number" ? listing.reviewCount : 0;
-  const price = listing.price != null && String(listing.price).trim()
-    ? `${listing.price}${listing.currency ? ` ${listing.currency}` : ""}`
-    : t("contactSeller");
+  const price = formatListingPrice(listing.price, listing.currency, locale) ?? t("contactSeller");
   const images = normalizeImages(listing);
   const fallbackSrc = listingFallbackImage(listing.category?.name);
   const hideOverlays = cleanImageOverlayOnEngage && isImageEngaged;
@@ -290,12 +289,13 @@ export function ListingCard({
   return (
     <motion.article
       variants={reveal}
-      initial="hidden"
+      // Above-the-fold cards render visible on the server so the LCP image is never hidden.
+      initial={priority ? false : "hidden"}
       whileInView="visible"
       viewport={revealViewport}
       whileHover={hoverLift}
       className={cn(
-        "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm transition-[box-shadow,border-color] duration-300 hover:border-primary/25 hover:shadow-lg focus-within:border-primary/35",
+        "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-(--radius-card) border border-border/70 bg-card shadow-sm transition-[box-shadow,border-color] duration-300 hover:border-primary/25 hover:shadow-lg focus-within:border-primary/35",
         className,
       )}
     >
@@ -325,7 +325,7 @@ export function ListingCard({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-overlay-dark/55 via-transparent to-overlay-dark/10" />
 
         <div
-          className={`absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-1 transition-opacity duration-200 ${hideOverlays ? "opacity-0" : "opacity-100"}`}
+          className={cn("absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-1 transition-opacity duration-200", hideOverlays && "opacity-0")}
         >
           <div className="flex min-w-0 flex-wrap gap-1">
             {listing.listingType && (
@@ -349,7 +349,7 @@ export function ListingCard({
         </div>
 
         <div
-          className={`absolute inset-x-1.5 bottom-1.5 flex items-end justify-between gap-1 transition-opacity duration-200 ${hideOverlays ? "opacity-0" : "opacity-100"}`}
+          className={cn("absolute inset-x-1.5 bottom-1.5 flex items-end justify-between gap-1 transition-opacity duration-200", hideOverlays && "opacity-0")}
         >
           {listing.category?.name ? (
             <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-overlay-light/20 bg-overlay-dark/55 px-1.5 py-0.5 app-text-micro text-overlay-light backdrop-blur-md">
@@ -357,7 +357,7 @@ export function ListingCard({
               <span className="truncate">{listing.category.name}</span>
             </span>
           ) : <span />}
-          <span className="shrink-0 rounded-md bg-background/92 px-1.5 py-0.5 app-text-micro font-bold text-foreground shadow-md backdrop-blur-md">
+          <span className="shrink-0 rounded-(--radius-control) bg-background/95 px-2 py-0.5 app-text-caption font-bold text-price shadow-md backdrop-blur-md">
             {price}
           </span>
         </div>
@@ -366,7 +366,7 @@ export function ListingCard({
       <div className="flex flex-1 flex-col p-2 sm:p-2.5">
         <div className="min-w-0">
           <Link
-            href={`/listings/${listing.id}`}
+            href={listingHref(listing.id)}
             className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             <h3 className="line-clamp-2 app-text-label font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
@@ -410,7 +410,7 @@ export function ListingCard({
               onClick={() =>
                 showSeller ? setContactOpen(true) : setRepresentativesOpen(true)
               }
-              className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/8 px-2 app-text-caption font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-(--radius-button) border border-primary/20 bg-primary/8 px-2 app-text-caption font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {showSeller ? (
                 <Phone className="size-3.5 shrink-0" aria-hidden />
@@ -424,9 +424,9 @@ export function ListingCard({
           </Tooltip>
           <Tooltip content={t("details")} side="top">
             <Link
-              href={`/listings/${listing.id}`}
+              href={listingHref(listing.id)}
               aria-label={`${t("details")}: ${listing.title}`}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-[box-shadow,transform] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rtl:-scale-x-100"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-(--radius-button) bg-primary text-primary-foreground transition-[box-shadow,transform] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rtl:-scale-x-100"
             >
               <ArrowUpRight className="size-4" aria-hidden />
             </Link>

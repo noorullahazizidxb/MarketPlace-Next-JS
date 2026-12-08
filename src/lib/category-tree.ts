@@ -23,3 +23,11 @@ export function categoryWithDescendants(categories: CategoryNode[], id: string |
   }
   return out;
 }
+
+/** Logical (RTL-safe) indentation per tree depth in the admin category list; deeper levels share the last step. */
+export const CATEGORY_INDENT_CLASSES = ["", "ps-3", "ps-6", "ps-9", "ps-12", "ps-15"] as const;
+
+export function categoryIndentClass(depth: number): string {
+  const step = Math.max(0, Math.min(Math.trunc(depth) || 0, CATEGORY_INDENT_CLASSES.length - 1));
+  return CATEGORY_INDENT_CLASSES[step];
+}

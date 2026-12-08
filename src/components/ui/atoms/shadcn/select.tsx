@@ -87,7 +87,7 @@ function SelectContent({
         data-slot="select-content"
         className={cn(
           // Surface
-          "bg-popover text-popover-foreground rounded-squircle border border-border/60 shadow-xl",
+          "bg-popover text-popover-foreground rounded-(--radius-card) border border-border/60 shadow-xl",
           // Sizing
           "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem]",
           "origin-(--radix-select-content-transform-origin)",

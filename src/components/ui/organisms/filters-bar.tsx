@@ -17,6 +17,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { categoryIcon } from "@/lib/category-icons";
 import { useApiGet } from "@/lib/api-hooks";
 import { cn } from "@/lib/cn";
+import { chipClass } from "@/components/ui/atoms/chip-styles";
 import { BottomSheet } from "@/components/ui/organisms/bottom-sheet";
 import { Button } from "@/components/ui/molecules/button";
 
@@ -50,7 +51,7 @@ type ChipIcon = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 const GLYPH_CLASS = "absolute inset-0 grid place-items-center";
 
 /** Leading chip icon that swaps to a check mark when the chip is active. */
-function ChipGlyph({ active, Icon }: { active: boolean; Icon?: ChipIcon }) {
+function ChipGlyph({ active, Icon }: Readonly<{ active: boolean; Icon?: ChipIcon }>) {
   if (!active && !Icon) return null;
   let glyph: React.ReactNode = null;
   if (active) {
@@ -82,14 +83,14 @@ function Chip({
   id,
   Icon,
   count,
-}: {
+}: Readonly<{
   label: string;
   active: boolean;
   onClick: () => void;
   id: string;
   Icon?: ChipIcon;
   count?: number;
-}) {
+}>) {
   return (
     <motion.button
       type="button"
@@ -97,12 +98,7 @@ function Chip({
       aria-pressed={active}
       whileTap={tapPress}
       onClick={onClick}
-      className={cn(
-        "relative min-h-10 shrink-0 overflow-hidden rounded-full border px-3.5 app-text-label font-medium inline-flex items-center gap-1.5 transition-[background-color,border-color,color,box-shadow] duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        active
-          ? "bg-primary border-primary/40 text-primary-foreground shadow-[0_2px_12px_-3px_color-mix(in_oklab,var(--primary)_50%,transparent)]"
-          : "bg-card/60 backdrop-blur-sm border-border/60 text-foreground/80 hover:border-primary/40 hover:text-foreground hover:bg-card"
-      )}
+      className={chipClass({ active })}
     >
       {active && (
         <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-overlay-light/30 to-transparent" />
@@ -112,7 +108,7 @@ function Chip({
       {typeof count === "number" && count > 0 && (
         <span
           className={cn(
-            "rounded-full px-1.5 py-0.5 app-text-micro font-semibold tabular-nums",
+            "rounded-(--radius-chip) px-1.5 py-0.5 app-text-micro font-semibold tabular-nums",
             active ? "bg-background/18 text-primary-foreground" : "bg-muted text-muted-foreground",
           )}
         >
@@ -129,7 +125,7 @@ const LISTING_TYPES = [
   { value: "SALE", labelKey: "sale", suffix: "sale", Icon: Tag },
 ] as const;
 
-function TypeChips({ idPrefix, value, onSelect }: { idPrefix: string; value: string; onSelect: (next: string) => void }) {
+function TypeChips({ idPrefix, value, onSelect }: Readonly<{ idPrefix: string; value: string; onSelect: (next: string) => void }>) {
   const { t } = useLanguage();
   return (
     <>
@@ -153,13 +149,13 @@ function CategoryChips({
   categories,
   value,
   onSelect,
-}: {
+}: Readonly<{
   idPrefix: string;
   allIcon: ChipIcon;
   categories: Category[];
   value: string;
   onSelect: (next: string) => void;
-}) {
+}>) {
   const { t } = useLanguage();
   return (
     <>

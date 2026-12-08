@@ -5,8 +5,8 @@ import { cn } from "../../lib/cn"
  * Card family — premium surface components.
  *
  * Design decisions:
- *  - Rounded corners use --radius-lg (calc(var(--radius) + 4px)) matching the
- *    app-wide radius scale defined in globals.css.
+ *  - Rounded corners use --radius-card from the radius ladder in globals.css,
+ *    so the theme radius and the card-radius appearance variant both apply.
  *  - Typography scales via CSS clamp() so cards stay readable at all viewports.
  *  - Subtle top accent stripe and hover-lift are applied to the root Card so
  *    every card in the contracts UI gets the same consistent polish.
@@ -23,7 +23,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         /* Base surface */
         "relative flex flex-col gap-[var(--space-card)] overflow-hidden",
-        "rounded-squircle border border-border/60 bg-card text-card-foreground",
+        "rounded-(--radius-card) border border-border/60 bg-card text-card-foreground",
         "py-[var(--space-card)] shadow-sm",
         /* Hover-lift transition — matches stat card behaviour */
         "transition-shadow duration-200 hover:shadow-md",

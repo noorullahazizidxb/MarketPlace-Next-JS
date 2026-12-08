@@ -59,7 +59,7 @@ export function ApprovalCard({
   return (
     <div
       className={twMerge(
-        "group rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-token-lg",
+        "group rounded-(--radius-card) border border-border bg-card shadow-token-lg",
         "transition-transform duration-300 hover:-translate-y-1 hover:shadow-token-lg"
       )}
     >

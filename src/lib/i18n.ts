@@ -21,6 +21,41 @@ const sharedUiMessages = {
   pagination: { en: "Pagination", fa: "صفحه‌بندی" },
   saferCommunity: { en: "Safer community discovery", fa: "کشف امن‌تر در جامعه" },
   modernLocalMarketplace: { en: "Modern local marketplace", fa: "بازار محلی مدرن" },
+  moreFromDevminds: { en: "More from DevMinds", fa: "محصولات دیگر DevMinds" },
+  devmindsYouAreHere: { en: "You are here", fa: "شما این‌جا هستید" },
+  devmindsLiveApps: { en: "{n} live apps", fa: "{n} اپ فعال" },
+  opensInNewTab: { en: "opens in new tab", fa: "در زبانهٔ جدید باز می‌شود" },
+  contactsLoadError: { en: "We couldn't load contact messages. Try again in a moment.", fa: "پیام‌های تماس بارگذاری نشد. لحظه‌ای بعد دوباره تلاش کنید." },
+  searchCategories: { en: "Search categories", fa: "جستجوی دسته‌بندی‌ها" },
+  newCategory: { en: "New category", fa: "دسته‌بندی جدید" },
+  loadingCategories: { en: "Loading categories…", fa: "در حال بارگذاری دسته‌بندی‌ها…" },
+  categoriesLoadError: { en: "We couldn't load categories. Check your connection and try again.", fa: "دسته‌بندی‌ها بارگذاری نشد. اتصال خود را بررسی کرده و دوباره تلاش کنید." },
+  noCategoriesMatch: { en: "No categories match that search.", fa: "هیچ دسته‌بندی با این جستجو مطابقت ندارد." },
+  noCategoriesYet: { en: "No categories yet. Create the first one.", fa: "هنوز دسته‌بندی‌ای وجود ندارد. اولین را ایجاد کنید." },
+  expandCategory: { en: "Show details of {name}", fa: "نمایش جزئیات {name}" },
+  toggleCategoryActive: { en: "{name} is visible to buyers", fa: "{name} برای خریداران نمایش داده می‌شود" },
+  deleteCategory: { en: "Delete {name}", fa: "حذف {name}" },
+  deleteCategoryTitle: { en: "Delete this category?", fa: "این دسته‌بندی حذف شود؟" },
+  deleteCategoryBody: { en: "{name} and its link from listings will be removed. This cannot be undone.", fa: "{name} و پیوند آن از آگهی‌ها حذف می‌شود. این کار برگشت‌پذیر نیست." },
+  subCategoriesCount: { en: "{n} sub-categories", fa: "{n} زیردسته" },
+  categoryListingsCount: { en: "{n} listings", fa: "{n} آگهی" },
+  categoryRepresentatives: { en: "Representatives", fa: "نمایندگان" },
+  subCategories: { en: "Sub-categories", fa: "زیردسته‌ها" },
+  listingNotFoundTitle: { en: "This listing is no longer available", fa: "این آگهی دیگر در دسترس نیست" },
+  listingNotFoundBody: { en: "It may have been sold, expired or removed by the seller.", fa: "ممکن است فروخته شده، منقضی شده یا توسط فروشنده حذف شده باشد." },
+  listingActions: { en: "Listing actions", fa: "اقدامات آگهی" },
+  moreForThisListing: { en: "More for this listing", fa: "بیشتر برای این آگهی" },
+  signUp: { en: "Sign up", fa: "ثبت‌نام" },
+  marketplaceCategories: { en: "Marketplace categories", fa: "دسته‌بندی‌های بازار" },
+  mobileNavigation: { en: "Mobile navigation", fa: "ناوبری موبایل" },
+  mobileNavigationHint: { en: "Swipe up or use Menu to open the navigation; swipe down to collapse it.", fa: "برای باز کردن ناوبری به بالا بکشید یا منو را بزنید؛ برای بستن به پایین بکشید." },
+  quickLinks: { en: "Quick links", fa: "پیوندهای سریع" },
+  adminHome: { en: "Admin home", fa: "خانهٔ مدیریت" },
+  adminHomeHint: { en: "Back to the dashboard", fa: "بازگشت به داشبورد" },
+  customerPortal: { en: "Marketplace", fa: "بازار" },
+  customerPortalHint: { en: "Open the public marketplace", fa: "باز کردن بازار عمومی" },
+  chooseInterfaceLanguage: { en: "Choose your interface language.", fa: "زبان رابط را انتخاب کنید." },
+  marketplaceHome: { en: "DevMinds Marketplace home", fa: "صفحهٔ اصلی بازار DevMinds" },
 } as const satisfies Record<string, Record<"en" | "fa", string>>;
 
 function localizedMessages<M extends Record<string, Record<"en" | "fa", string>>>(
@@ -1321,6 +1356,11 @@ export function getTranslation(locale: Locale, key: string): string {
   const lang = translations[locale] as Record<string, string> | undefined;
   const fallback = translations[fallbackLocale] as Record<string, string>;
   return (lang && lang[String(key)]) || fallback[String(key)] || String(key);
+}
+
+/** Fills `{name}` placeholders in a translated message; unknown placeholders stay as written. */
+export function formatMessage(template: string, values: Readonly<Record<string, string | number>>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 }
 
 export function isRtl(locale: Locale): boolean {

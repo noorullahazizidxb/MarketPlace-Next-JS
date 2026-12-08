@@ -114,7 +114,7 @@ export function SiteHeader({
   customerPortalUrl,
   labels = defaultLabels,
   direction = "ltr",
-}: SiteHeaderProps) {
+}: Readonly<SiteHeaderProps>) {
   const [searchOpen, setSearchOpen] = React.useState(false);
 
   React.useEffect(() => {
@@ -194,7 +194,6 @@ export function SiteHeader({
         languageSwitcherSlot={mobileMenuSlot}
         labels={{
           quickLinks: labels.mobile?.quickLinks,
-          language: "Language",
           more: labels.mobile?.more,
         }}
       />

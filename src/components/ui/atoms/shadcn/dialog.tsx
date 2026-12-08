@@ -10,7 +10,7 @@ import { cn } from "../../lib/cn"
  *
  * Improvements:
  *  - Overlay uses backdrop-blur-sm for a premium frosted-glass feel
- *  - Content: rounded-2xl, ring-1 ring-border/20 subtle depth cue
+ *  - Content: --radius-dialog from the radius ladder, ring-1 ring-border/20 subtle depth cue
  *  - Close button: rounded-xl with border, hover:bg-muted
  *  - All typography uses clamp() via CSS vars
  *  - Top accent strip matching the brand gradient
@@ -72,7 +72,7 @@ function DialogContent({
           "grid max-h-[92vh] w-[calc(100%-1rem)] max-w-none",
           "sm:w-[calc(100%-2rem)] md:w-[80vw] lg:w-[76vw] xl:w-[72vw]",
           // Surface
-          "bg-background rounded-2xl border border-border/60",
+          "bg-background rounded-(--radius-dialog) border border-border/60",
           "shadow-2xl ring-1 ring-border/10",
           "overflow-y-auto",
           // Spacing
@@ -87,7 +87,7 @@ function DialogContent({
         {...props}
       >
         {/* Top accent strip */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 app-hero-accent rounded-t-2xl brand-gradient" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 app-hero-accent rounded-t-(--radius-dialog) brand-gradient" />
 
         {children}
 

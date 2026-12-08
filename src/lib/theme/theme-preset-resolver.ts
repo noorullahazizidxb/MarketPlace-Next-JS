@@ -1,6 +1,7 @@
 import {
   compatibilityThemes,
 } from "./presets/theme-data";
+import { guardThemeMode } from "./theme-contrast-guard";
 import type { ThemeSettings } from "./types";
 
 export type ResolvedThemePreset = {
@@ -13,6 +14,22 @@ export type ResolvedThemePreset = {
  * Imported themes intentionally win, followed by the four built-in families.
  */
 export function resolveThemePresetStyles(
+  settings: ThemeSettings,
+): ResolvedThemePreset | null {
+  const raw = resolveRawPresetStyles(settings);
+  if (!raw) return null;
+  return {
+    light: guardThemeMode(raw.light, "light"),
+    dark: guardThemeMode(raw.dark, "dark"),
+  };
+}
+
+/**
+ * Picks the active preset without touching its values. Every preset (built-in,
+ * custom or imported) then passes through the WCAG AA guard above, so SSR and
+ * the client always paint the same, accessible tokens.
+ */
+function resolveRawPresetStyles(
   settings: ThemeSettings,
 ): ResolvedThemePreset | null {
   if (settings.importedTheme) {

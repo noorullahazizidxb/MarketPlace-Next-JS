@@ -58,12 +58,12 @@ export function Topbar({
   variantOverride,
   opacityOverride,
   preview = false,
-}: {
+}: Readonly<{
   variantOverride?: NavbarVariant;
   /** Glass tint 0–100 used instead of the saved value (settings previews). */
   opacityOverride?: number;
   preview?: boolean;
-}) {
+}>) {
   const { user, counts, isAdmin } = useAuth();
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   const { t, locale, isRtl } = useLanguage();
@@ -117,16 +117,22 @@ export function Topbar({
               <div className="flex items-center gap-[var(--space-gap)]">
                 {navbarVariant === "fullwidth" && (
                   <Tooltip
-                    content={t("toggleTheme" as any) || "Toggle theme"}
+                    content={t("toggleTheme")}
                     side="bottom"
                   >
                     <ThemeToggle iconOnly className="hidden sm:grid" />
                   </Tooltip>
                 )}
-                <ThemeLogo alt="DevMinds Marketplace" className="h-10 w-auto shrink-0" />
-                <span className="font-semibold tracking-tight">
-                  {t("marketplace")}
-                </span>
+                <Link
+                  href="/listings"
+                  aria-label={t("marketplaceHome")}
+                  className="flex min-w-0 items-center gap-2 rounded-(--radius-control) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <ThemeLogo alt="" className="h-9 w-auto shrink-0 sm:h-10" />
+                  <span className="hidden truncate font-semibold tracking-tight min-[400px]:inline">
+                    {t("marketplace")}
+                  </span>
+                </Link>
               </div>
               <nav className="app-nav-tray hidden items-center justify-center gap-[var(--space-gap)] lg:flex">
                 {NAV_ITEMS.map(({ href, labelKey, Icon }) => {
@@ -171,7 +177,7 @@ export function Topbar({
                       >
                         <Bell className="size-4" aria-hidden />
                         {unreadCount > 0 && (
-                          <span className="absolute -top-1 -right-1 min-w-[18px] h-5 px-1 rounded-full bg-destructive text-destructive-foreground app-text-micro font-semibold grid place-items-center">
+                          <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full bg-destructive text-destructive-foreground app-text-micro font-semibold grid place-items-center">
                             {unreadCount > 99 ? "99+" : unreadCount}
                           </span>
                         )}
@@ -190,14 +196,7 @@ export function Topbar({
                     <SearchBox placeholder={t("search")} />
                   </Tooltip>
                 </div>
-                {preview ? (
-                  <Link
-                    href="/sign-in"
-                    className="rounded-xl border border-border/60 bg-background/70 px-3 py-2 app-text-caption font-medium"
-                  >
-                    Sign In
-                  </Link>
-                ) : user ? (
+                {user && !preview ? (
                   <DropdownMenu dir={isRtl ? "rtl" : "ltr"}>
                     <DropdownMenuTrigger asChild>
                       <button
@@ -217,7 +216,7 @@ export function Topbar({
                         </span>
                         {counts?.listings > 0 && (
                           <span
-                            className="absolute -top-1 -end-1 flex items-center justify-center min-w-[18px] h-5 px-1 rounded-full bg-destructive text-destructive-foreground app-text-caption font-semibold"
+                            className="absolute -top-1 -end-1 flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-destructive text-destructive-foreground app-text-caption font-semibold"
                             aria-hidden
                           >
                             {counts.listings > 99 ? "99+" : counts.listings}
@@ -279,28 +278,13 @@ export function Topbar({
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (
-                  <>
-                    {/* Desktop Sign In */}
-                    <div className="hidden sm:block">
-                      <Tooltip content={t("signIn")} side="bottom">
-                        <Button asChild variant="primary">
-                          <Link
-                            href="/sign-in"
-                            className="flex items-center gap-2 px-3"
-                          >
-                            <LogIn className="size-4" />
-                            <span>{t("signIn")}</span>
-                          </Link>
-                        </Button>
-                      </Tooltip>
-                    </div>
-                  </>
+                  <GuestActions />
                 )}
                 <Tooltip content={t("language")} side="bottom">
                   <LanguageDropdown className="hidden sm:inline-flex" />
                 </Tooltip>
                 {navbarVariant !== "fullwidth" && (
-                  <Tooltip content={t("toggleTheme" as any) || "Toggle theme"} side="bottom">
+                  <Tooltip content={t("toggleTheme")} side="bottom">
                     <ThemeToggle iconOnly className="app-nav-theme hidden sm:grid" />
                   </Tooltip>
                 )}
@@ -324,8 +308,31 @@ function ActiveNavUnderline() {
       layoutId="top-underline"
       transition={spring.indicator}
       aria-hidden
-      className="absolute left-3 right-3 -bottom-1 h-0.5 rounded-full bg-accent"
+      className="absolute inset-x-3 -bottom-1 h-0.5 rounded-full bg-accent"
     />
+  );
+}
+
+/** Sign-in (always) and sign-up (from xl, where the bar has room) for guests; icon-only sign-in below sm keeps 320px layouts intact. */
+function GuestActions() {
+  const { t } = useLanguage();
+  return (
+    <div className="flex items-center gap-2">
+      <Button asChild variant="outline" size="md" className="hidden xl:inline-flex">
+        <Link href="/sign-up">{t("signUp")}</Link>
+      </Button>
+      <Button asChild variant="primary" size="md" className="hidden sm:inline-flex">
+        <Link href="/sign-in">
+          <LogIn className="size-4 rtl:-scale-x-100" aria-hidden />
+          <span>{t("signIn")}</span>
+        </Link>
+      </Button>
+      <Button asChild variant="primary" size="icon" className="size-10 p-2.5 sm:hidden">
+        <Link href="/sign-in" aria-label={t("signIn")}>
+          <LogIn className="size-4 rtl:-scale-x-100" aria-hidden />
+        </Link>
+      </Button>
+    </div>
   );
 }
 
