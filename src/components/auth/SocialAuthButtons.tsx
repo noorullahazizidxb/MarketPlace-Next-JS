@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Button } from "@/components/ui/molecules/button";
 import { useLanguage } from "@/components/providers/language-provider";
 
@@ -30,6 +29,13 @@ function FacebookIcon() {
   );
 }
 
+/*
+ * The provider buttons are plain anchors on purpose. `/api/auth/*` are route
+ * handlers that redirect to Google / Facebook; a `next/link` would prefetch
+ * them in the background (an RSC fetch that follows the redirect cross-origin
+ * and fails CORS) and would try a client-side navigation on click. OAuth needs
+ * a full-page navigation.
+ */
 export function SocialAuthButtons({ googleUrl, facebookUrl, stacked = false }: Props) {
   const { t } = useLanguage();
 
@@ -40,20 +46,20 @@ export function SocialAuthButtons({ googleUrl, facebookUrl, stacked = false }: P
       <div className="space-y-3">
         {googleUrl ? (
           <Button asChild variant="ghost" className="h-12 w-full justify-center gap-3 rounded-xl border border-border">
-            <Link href={googleUrl}>
+            <a href={googleUrl}>
               <GoogleIcon />
               {t("continueWithGoogle")}
-            </Link>
+            </a>
           </Button>
         ) : null}
         {facebookUrl ? (
           <Button asChild variant="ghost" className="h-12 w-full justify-center gap-3 rounded-xl border border-border">
-            <Link href={facebookUrl}>
+            <a href={facebookUrl}>
               <span className="text-info">
                 <FacebookIcon />
               </span>
               {t("continueWithFacebook")}
-            </Link>
+            </a>
           </Button>
         ) : null}
       </div>
@@ -69,10 +75,10 @@ export function SocialAuthButtons({ googleUrl, facebookUrl, stacked = false }: P
             variant="ghost"
             className="group size-14 rounded-full border-[var(--border)] bg-transparent hover:bg-[color-mix(in oklab, var(--accent) 15%, transparent)] hover:border-[var(--accent)] hover:shadow-[0_4px_12px_color-mix(in oklab, var(--accent) 20%, transparent)] transition-all duration-300"
           >
-            <Link href={googleUrl} aria-label={t("continueWithGoogle")}>
+            <a href={googleUrl} aria-label={t("continueWithGoogle")}>
               <GoogleIcon />
               <span className="sr-only">{t("continueWithGoogle")}</span>
-            </Link>
+            </a>
           </Button>
         ) : null}
 
@@ -82,12 +88,12 @@ export function SocialAuthButtons({ googleUrl, facebookUrl, stacked = false }: P
             variant="ghost"
             className="group size-14 rounded-full border-[var(--border)] bg-transparent transition-all duration-300 hover:border-info hover:bg-info/10 hover:shadow-token-lg"
           >
-            <Link href={facebookUrl} aria-label={t("continueWithFacebook")}>
+            <a href={facebookUrl} aria-label={t("continueWithFacebook")}>
               <span className="text-info">
                 <FacebookIcon />
               </span>
               <span className="sr-only">{t("continueWithFacebook")}</span>
-            </Link>
+            </a>
           </Button>
         ) : null}
       </div>
