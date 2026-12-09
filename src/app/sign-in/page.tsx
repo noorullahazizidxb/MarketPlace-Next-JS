@@ -2,10 +2,10 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ThemeLogo } from "@/components/ui/atoms/theme-logo";
-import { Mail, Lock, LogIn, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, LogIn, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/molecules/button";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { TextInputField } from "@/components/ui/atoms/shadcn/TextInputField";
 import { Checkbox } from "@/components/ui/atoms/shadcn/checkbox";
 import { useAuth } from "@/lib/use-auth";
@@ -21,7 +21,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Tooltip } from "@/components/ui/molecules/tooltip";
 import { AmbientCanvas } from "@/components/ui/atoms/ambient-canvas";
 import { useRecaptchaV3 } from "@/hooks/use-recaptcha-v3";
-import { ShieldCheck } from "lucide-react";
+import { PasswordVisibilityToggle } from "@/components/auth/password-visibility-toggle";
 
 type FormData = { email: string; password: string };
 
@@ -31,12 +31,8 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const { executeRecaptcha } = useRecaptchaV3();
-  const { control, handleSubmit, setValue } = useForm<FormData>({
+  const { register, handleSubmit } = useForm<FormData>({
     defaultValues: { email: "", password: "" },
-  });
-  const [email = "", password = ""] = useWatch({
-    control,
-    name: ["email", "password"],
   });
   const { user } = useAuth();
   const router = useRouter();
@@ -106,8 +102,8 @@ export default function SignInPage() {
 
       // 5) Go to the listings dashboard
       router.replace("/listings");
-    } catch (e: any) {
-      setError(e?.message || "Sign in failed");
+    } catch (e) {
+      setError((e instanceof Error && e.message) || t("signInFailed"));
     }
   };
 
@@ -177,65 +173,47 @@ export default function SignInPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.4 }}
           >
-            <Tooltip content={t("tooltipSignInEmail")} side="right" className="flex w-full">
-              <div className="w-full min-w-0">
-                <TextInputField
-                  id="sign-in-email"
-                  label={t("email")}
-                  icon={<Mail className="size-4" />}
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(v) => setValue("email", v, { shouldDirty: true })}
-                />
-              </div>
-            </Tooltip>
+            <TextInputField
+              id="sign-in-email"
+              label={t("email")}
+              icon={<Mail className="size-4" />}
+              type="email"
+              inputMode="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              enterKeyHint="next"
+              spellCheck={false}
+              dir="ltr"
+              inputClassName="rtl:text-end"
+              {...register("email")}
+            />
 
-            <Tooltip content={t("tooltipSignInPassword")} side="right" className="flex w-full">
-              <div className="w-full min-w-0">
-                <TextInputField
-                  id="sign-in-password"
-                  label={t("password")}
-                  icon={<Lock className="size-4" />}
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(v) =>
-                    setValue("password", v, { shouldDirty: true })
-                  }
-                  suffix={
-                    <Tooltip
-                      content={
-                        showPassword
-                          ? t("tooltipHidePassword")
-                          : t("tooltipShowPassword")
-                      }
-                      side="left"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((v) => !v)}
-                        className="text-muted-foreground hover:text-foreground transition-colors"
-                        aria-label={
-                          showPassword ? "Hide password" : "Show password"
-                        }
-                      >
-                        {showPassword ? (
-                          <EyeOff className="size-4" />
-                        ) : (
-                          <Eye className="size-4" />
-                        )}
-                      </button>
-                    </Tooltip>
-                  }
+            <TextInputField
+              id="sign-in-password"
+              label={t("password")}
+              icon={<Lock className="size-4" />}
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              enterKeyHint="go"
+              spellCheck={false}
+              dir="ltr"
+              inputClassName="rtl:text-end"
+              suffix={
+                <PasswordVisibilityToggle
+                  visible={showPassword}
+                  onToggle={() => setShowPassword((visible) => !visible)}
+                  controls="sign-in-password"
                 />
-              </div>
-            </Tooltip>
+              }
+              {...register("password")}
+            />
 
             {/* Error */}
             <AnimatePresence>
               {error && (
                 <motion.p
+                  role="alert"
                   className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 app-text-body text-destructive"
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -263,7 +241,7 @@ export default function SignInPage() {
               <Tooltip content={t("tooltipForgotPassword")} side="top">
                 <Link
                   href="#"
-                  className="app-text-body text-[var(--accent)] hover:underline underline-offset-2 transition-colors"
+                  className="app-text-body text-primary hover:underline underline-offset-2 transition-colors"
                 >
                   {t("forgot")}
                 </Link>
@@ -280,7 +258,7 @@ export default function SignInPage() {
               {t("signIn")}
             </Button>
             <p className="text-center app-text-body text-[var(--muted-foreground)]">
-              <Link href="/sign-up" className="font-semibold text-[var(--accent)] hover:underline underline-offset-2">
+              <Link href="/sign-up" className="font-semibold text-primary hover:underline underline-offset-2">
                 {t("createAccount")}
               </Link>
             </p>
@@ -288,7 +266,7 @@ export default function SignInPage() {
             {/* reCAPTCHA v3 badge */}
             <p className="flex items-center justify-center gap-1.5 app-text-caption text-[var(--muted-foreground)] opacity-70 pt-1">
               <ShieldCheck className="size-3.5 text-success" aria-hidden />
-              Protected by reCAPTCHA
+              {t("protectedByRecaptcha")}
             </p>
           </motion.form>
         </div>

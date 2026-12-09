@@ -309,12 +309,15 @@
   --pill-px: 0.625rem;
   --loading-spinner-scale: 1;
 
-  /* TextField floating-label geometry (component-level constants) */
+  /* TextField floating-label geometry. The value starts below the floated
+     label's own line box (offset + label size x label line-height + gap), so
+     the two never overlap whatever density or label line-height is chosen. */
   --text-input-label-float-y: 0.25rem;
+  --text-input-label-gap: 0.25rem;
   --text-input-padding-block-start: calc(
-    0.25rem + calc(var(--text-label) * 1.33) + 0.125rem
+    var(--text-input-label-float-y) + var(--text-label) * var(--leading-label, 1.25) +
+      var(--text-input-label-gap)
   );
-  --text-input-padding-block-start-rest: calc((var(--ctrl-h) - 1.25em) / 2);
   --text-input-padding-block-end: calc(var(--ctrl-h) * 0.125);
   --text-input-padding-inline: var(--ctrl-px);
 
