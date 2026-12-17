@@ -2,7 +2,7 @@
 
 import { useRef, useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { useForm, Controller, type Resolver } from "react-hook-form";
+import { useForm, useWatch, Controller, type Resolver } from "react-hook-form";
 import { TextInputField } from "@/components/ui/atoms/shadcn/TextInputField";
 import { TextareaField } from "@/components/ui/atoms/shadcn/textarea";
 import { SelectField } from "@/components/ui/atoms/shadcn/SelectField";
@@ -19,7 +19,6 @@ import {
   Type as TypeIcon,
   FileText,
   DollarSign,
-  Home,
   Check,
   ArrowLeft,
   UploadCloud,
@@ -29,22 +28,31 @@ import { asset } from "@/lib/assets";
 import { useLanguage } from "@/components/providers/language-provider";
 import Image from "next/image";
 import { ObjectUrlImage } from "@/components/ui/atoms/object-url-image";
+import { LocationPicker } from "@/components/listings/location-picker";
+import {
+  isCoordinatePairConsistent,
+  listingCoordinatesShape,
+  toLatLng,
+  type LatLng,
+} from "@/lib/geo/coordinates";
+import { locationLabelSchema } from "@/lib/geo/location-label";
+import { buildListingFormData } from "@/lib/listing-payload";
 
-const schema = z.object({
-  title: z.string().min(3),
-  description: z.string().min(10),
-  listingType: z.enum(["RENT", "SALE"]),
-  price: z.coerce.number().positive(),
-  currency: z.enum(["USD", "AFG", "EUR"]).default("AFG"),
-  location: z.string().min(2),
-  address: z
-    .string()
-    .optional()
-    .transform((v) => v ?? ""),
-  categoryId: z.coerce.number().int().positive(),
-  // images is optional here; we validate presence at runtime so edits that keep existing images pass
-  images: z.any().optional(),
-});
+const schema = z
+  .object({
+    title: z.string().min(3),
+    description: z.string().min(10),
+    listingType: z.enum(["RENT", "SALE"]),
+    price: z.coerce.number().positive(),
+    currency: z.enum(["USD", "AFG", "EUR"]).default("AFG"),
+    location: z.string().min(2),
+    address: locationLabelSchema,
+    ...listingCoordinatesShape,
+    categoryId: z.coerce.number().int().positive(),
+    // images is optional here; we validate presence at runtime so edits that keep existing images pass
+    images: z.any().optional(),
+  })
+  .refine(isCoordinatePairConsistent, { message: "mapCoordinatePair", path: ["latitude"] });
 
 type FormData = z.infer<typeof schema>;
 type ExistingImage = { id?: string; url: string };
@@ -90,7 +98,15 @@ export default function CreateListingPage() {
     setValue,
   } = useForm<FormData>({
     resolver: zodResolver(schema) as Resolver<FormData>,
+    defaultValues: { latitude: null, longitude: null, address: "" },
   });
+  const latitude = useWatch({ control, name: "latitude" });
+  const longitude = useWatch({ control, name: "longitude" });
+  const pickedPoint = useMemo(() => toLatLng(latitude, longitude), [latitude, longitude]);
+  const setPickedPoint = (point: LatLng | null) => {
+    setValue("latitude", point?.lat ?? null, { shouldDirty: true, shouldValidate: true });
+    setValue("longitude", point?.lng ?? null, { shouldDirty: true, shouldValidate: true });
+  };
 
   const createListing = useApiMutation<any>("post", "/listings");
   const searchParams = useSearchParams();
@@ -118,6 +134,14 @@ export default function CreateListingPage() {
     return imgs.filter((x: any) => x?.url);
   }, [editId, editListingFetch.data]);
 
+  /** The pin saved on the listing being edited; removing it sends a clear. */
+  const savedPoint = useMemo<LatLng | null>(() => {
+    if (!editId) return null;
+    const d = editListingFetch.data;
+    const L = Array.isArray(d) ? d[0] : d;
+    return toLatLng(L?.latitude, L?.longitude);
+  }, [editId, editListingFetch.data]);
+
   const existingImages = useMemo(() => {
     return initialExistingImages.filter((img) => {
       if (img.id) return !removedExisting.includes(String(img.id));
@@ -132,55 +156,24 @@ export default function CreateListingPage() {
   const onSubmit = async (data: FormData) => {
     setError(null);
     try {
-      const fd = new FormData();
-      fd.append("title", data.title);
-      fd.append("description", data.description);
-      fd.append("listingType", data.listingType);
-      fd.append("price", String(data.price));
-      fd.append("currency", data.currency);
-      fd.append("location", data.location);
-      if (data.address) fd.append("address", data.address);
-      fd.append("categoryId", String(data.categoryId));
-      // contact visibility default
-      fd.append("contactVisibility", "HIDE_SELLER");
       // Validate images presence using only imagesPreview (new) + existingImages (edit)
-      if (!editId) {
-        if (imagesPreview.length === 0) {
-          setError("Add at least one image");
-          return;
-        }
-      } else {
-        if (imagesPreview.length === 0 && existingImages.length === 0) {
-          setError("Add at least one image");
-          return;
-        }
+      if (imagesPreview.length === 0 && (!editId || existingImages.length === 0)) {
+        setError("Add at least one image");
+        return;
       }
-      imagesPreview.forEach((f) => fd.append("images", f));
-      const removedById = removedExisting.filter((x) => !x.startsWith("url:"));
-      if (editId && removedById.length > 0) {
-        // Only send a single JSON array of removed image IDs
-        fd.append("removeImages", JSON.stringify(removedById));
-      }
-      if (process.env.NODE_ENV !== "production") {
-        // Debug: log FormData keys (cannot directly inspect values of files easily)
-        try {
-          // @ts-ignore
-          for (const [k, v] of (fd as any).entries()) {
-            console.debug(
-              "FormData:",
-              k,
-              v instanceof File ? `File(${v.name})` : v
-            );
-          }
-        } catch (e) {
-          console.debug("Failed to iterate FormData", e);
-        }
-      }
+      const fd = buildListingFormData(
+        data,
+        {
+          newImages: imagesPreview,
+          removedImageIds: removedExisting.filter((x) => !x.startsWith("url:")),
+        },
+        editId ? { kind: "update", savedPoint } : { kind: "create" },
+      );
 
       if (editId && editListingMutation) {
-        await editListingMutation.mutateAsync(fd as any);
+        await editListingMutation.mutateAsync(fd);
       } else {
-        await createListing.mutateAsync(fd as any);
+        await createListing.mutateAsync(fd);
       }
       // Refresh profile (user + listings) after successful creation
       try {
@@ -241,6 +234,9 @@ export default function CreateListingPage() {
       setValue("currency", L.currency || "AFG");
       setValue("location", L.location || "");
       setValue("address", L.address || "");
+      const point = toLatLng(L.latitude, L.longitude);
+      setValue("latitude", point?.lat ?? null);
+      setValue("longitude", point?.lng ?? null);
       setValue("categoryId", L.categoryId ?? L.category?.id ?? null);
       setValue("listingType", L.listingType || "RENT");
       // Keep current step; user can continue through guided flow.
@@ -604,18 +600,19 @@ export default function CreateListingPage() {
           )}
         />
       </div>
-      <div>
+      <div className="min-w-0 md:col-span-2">
         <Controller
           name="address"
           control={control}
           render={({ field }) => (
-            <TextInputField
-              label="Address"
-              value={field.value ?? ""}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.address?.message}
-              icon={<Home className="size-4" />}
+            <LocationPicker
+              value={pickedPoint}
+              onChange={setPickedPoint}
+              address={field.value ?? ""}
+              onAddressChange={field.onChange}
+              onAddressBlur={field.onBlur}
+              addressError={errors.address?.message ? t(errors.address.message) : undefined}
+              coordinateError={errors.latitude?.message ? t(errors.latitude.message) : undefined}
             />
           )}
         />

@@ -1,0 +1,107 @@
+/*
+ * Leaflet, dressed in the marketplace tokens. Scoped to `.mp-map` (the
+ * BaseMap frame) and imported only by the map module, so pages without a map
+ * never load it. The frame is `isolation: isolate`, so Leaflet's own pane
+ * z-indexes (up to 1000) stay inside it and never cover the header, menus,
+ * dialogs or toasts.
+ */
+
+.mp-map .leaflet-container {
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-caption);
+}
+
+.mp-map .leaflet-container:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Dark mode: dim the light OSM tiles so they sit inside the dark surface. */
+.dark .mp-map .leaflet-tile-pane {
+  filter: brightness(0.72) contrast(1.08) saturate(0.85);
+}
+
+.mp-map .leaflet-bar {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.mp-map .leaflet-bar a {
+  width: 2.5rem;
+  height: 2.5rem;
+  line-height: 2.5rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  border-bottom-color: var(--border);
+}
+
+.mp-map .leaflet-bar a:hover,
+.mp-map .leaflet-bar a:focus-visible {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.mp-map .leaflet-bar a:focus-visible,
+.mp-map .leaflet-marker-icon:focus-visible,
+.mp-map .leaflet-popup-close-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.mp-map .leaflet-bar a.leaflet-disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.mp-map .leaflet-control-attribution {
+  background: color-mix(in oklab, var(--background) 85%, transparent);
+  color: var(--muted-foreground);
+  font-size: var(--text-micro);
+}
+
+.mp-map .leaflet-control-attribution a,
+.mp-map .leaflet-popup-content a {
+  color: var(--primary);
+}
+
+.mp-map .leaflet-popup-content-wrapper,
+.mp-map .leaflet-popup-tip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-md);
+}
+
+.mp-map .leaflet-popup-content-wrapper {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.mp-map .leaflet-popup-content {
+  margin: 0.75rem 1rem;
+  font-size: var(--text-caption);
+  line-height: 1.45;
+}
+
+.mp-map .leaflet-container a.leaflet-popup-close-button {
+  color: var(--muted-foreground);
+}
+
+.mp-map .leaflet-container a.leaflet-popup-close-button:hover {
+  color: var(--foreground);
+}
+
+/* The pin is an inline SVG painted with the brand token (blue light, orange dark). */
+.mp-map .mp-map-pin {
+  color: var(--primary);
+  filter: drop-shadow(0 2px 2px color-mix(in oklab, var(--overlay-dark) 45%, transparent));
+}
+
+.mp-map .mp-map-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

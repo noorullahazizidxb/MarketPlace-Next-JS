@@ -35,6 +35,7 @@ import { setCachedToken } from "@/lib/axiosClient";
 import Image from "next/image";
 import { useLanguage } from "@/components/providers/language-provider";
 import { RelatedListingsSlider } from "@/components/listings/RelatedListingsSlider";
+import { ListingLocationSection } from "@/components/listings/listing-location-section";
 import { AnimatePresence, motion } from "framer-motion";
 import { ListingDetailSkeleton } from "@/components/skeletons/ListingDetailSkeleton";
 import { RevealGroup, RevealItem } from "@/components/ui/atoms/reveal";
@@ -60,6 +61,9 @@ type ListingDetail = {
   listingType?: string | null;
   status?: string | null;
   location?: string | null;
+  address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
   categoryId?: string | number | null;
   category?: { id?: string | number | null; name?: string | null } | null;
   images?: { url?: string | null; alt?: string | null }[];
@@ -208,6 +212,7 @@ function ListingDetailsContent() {
                 )}
               </div>
             </section>
+            <ListingLocationSection listing={detail} />
 
             {/* Detail page advertisement slot 1 */}
             <DetailAdSlot placement="DETAIL_PAGE_1ST" />

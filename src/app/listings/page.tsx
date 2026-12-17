@@ -39,6 +39,9 @@ import {
 import { Reveal } from "@/components/ui/atoms/reveal";
 import { duration, ease, spring, swap, tapPress } from "@/lib/motion";
 import type { TranslationKey } from "@/lib/i18n";
+import { LISTINGS_VIEW_PARAM, listingsViewQuery, parseListingsView, type ListingsView } from "@/lib/listings-view";
+import { ListingsViewToggle } from "@/components/listings/listings-view-toggle";
+import { ListingsMapView } from "@/components/listings/listings-map-view";
 
 function resultsLabelKey(total: number, filtered: boolean): TranslationKey {
   if (filtered) return total === 1 ? "listingsMatchingOne" : "listingsMatchingMany";
@@ -132,6 +135,9 @@ function ListingsContent() {
   const categoryId = search.get("categoryId") || undefined;
   const searchText = search.get("search") || undefined;
   const page = parseInt(search.get("page") || "1", 10);
+  const view = parseListingsView(search.get(LISTINGS_VIEW_PARAM));
+  const setView = (next: ListingsView) =>
+    router.replace(`${pathname}${listingsViewQuery(search.toString(), next)}`, { scroll: false });
 
   // ── Viewport-aware columns (mirrors LISTING_VARIANT_GRID for the active card variant) ──
   const cardVariant = useListingCardVariant();
@@ -272,26 +278,29 @@ function ListingsContent() {
                 {isLoading ? t("loading") : `${total} ${t(resultsLabelKey(total, activeFilters.length > 0))}`}
               </p>
             </div>
-            {activeFilters.length > 0 && (
-              <div className="flex max-w-full items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:justify-end">
-                <SlidersHorizontal className="size-3.5 shrink-0 text-muted-foreground" />
-                <AnimatePresence initial={false} mode="popLayout">
-                  {activeFilters.map((filter) => (
-                    <motion.span
-                      key={filter}
-                      layout
-                      variants={swap}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                      className="shrink-0 rounded-full border border-primary/15 bg-primary/8 px-2.5 py-1 app-text-caption font-medium text-primary"
-                    >
-                      {filter}
-                    </motion.span>
-                  ))}
-                </AnimatePresence>
-              </div>
-            )}
+            <div className="flex min-w-0 flex-col gap-3 sm:items-end">
+              <ListingsViewToggle view={view} onChange={setView} />
+              {activeFilters.length > 0 && (
+                <div className="flex max-w-full items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:justify-end">
+                  <SlidersHorizontal className="size-3.5 shrink-0 text-muted-foreground" />
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {activeFilters.map((filter) => (
+                      <motion.span
+                        key={filter}
+                        layout
+                        variants={swap}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        className="shrink-0 rounded-full border border-primary/15 bg-primary/8 px-2.5 py-1 app-text-caption font-medium text-primary"
+                      >
+                        {filter}
+                      </motion.span>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              )}
+            </div>
           </div>
           <FiltersBar />
         </div>
@@ -323,67 +332,72 @@ function ListingsContent() {
               </Button>
             </div>
           )}
-          {/* Grid is always rendered — skeletons occupy the same space as cards
+          {view === "map" && !error && (
+            <ListingsMapView listings={items} loading={isLoading} onShowList={() => setView("list")} />
+          )}
+          {/* Grid is always rendered in list view — skeletons occupy the same space as cards
             while data loads so there is no layout shift when content arrives. */}
-          <div className={LISTING_VARIANT_GRID[cardVariant]} aria-busy={isLoading || undefined}>
-            {isLoading
-              ? Array.from({ length: pageSize }, (_, i) => (
-                  <ListingCardSkeleton key={i} variant={cardVariant} />
-                ))
-              : !error &&
-                (items.length === 0 ? (
-                  <Reveal className="col-span-full grid min-h-72 place-items-center rounded-[1.35rem] border border-dashed border-border bg-muted/15 p-6 text-center">
-                    <div>
-                      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-                        <SearchX className="size-5" aria-hidden />
-                      </span>
-                      <h3 className="mt-4 app-text-heading-sm font-semibold">
-                        {t("noListingsFound")}
-                      </h3>
-                      <p className="mx-auto mt-2 max-w-md app-text-body text-muted-foreground">
-                        {t("broaderSearchHint")}
-                      </p>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        LeftIcon={RotateCcw}
-                        className="mt-4"
-                        onClick={() => router.push(pathname)}
-                      >
-                        {t("clearFilters")}
-                      </Button>
-                    </div>
-                  </Reveal>
-                ) : (
-                  <>
-                    {pageItems.map((item, idx) => {
-                      // Mobile: ads after 3rd & 6th only (not after last 3).
-                      // md+: ads after first two complete grid rows.
-                      // 3rd ad lives after Partners in app-shell.
-                      const adIndex = adSlotAfter(idx, numCols);
-                      return (
-                        <Fragment key={item.id}>
-                          <ListingCardSelector
-                            listing={item}
-                            cleanImageOverlayOnEngage
-                            priority={
-                              current === 1 && idx < Math.min(2, numCols)
-                            }
-                          />
-                          {adIndex != null ? (
-                            <AdPlaceholder
-                              key={`ad-slot-${adIndex}`}
-                              index={adIndex}
-                              className="col-span-full"
+          {view === "list" && (
+            <div className={LISTING_VARIANT_GRID[cardVariant]} aria-busy={isLoading || undefined}>
+              {isLoading
+                ? Array.from({ length: pageSize }, (_, i) => (
+                    <ListingCardSkeleton key={i} variant={cardVariant} />
+                  ))
+                : !error &&
+                  (items.length === 0 ? (
+                    <Reveal className="col-span-full grid min-h-72 place-items-center rounded-[1.35rem] border border-dashed border-border bg-muted/15 p-6 text-center">
+                      <div>
+                        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+                          <SearchX className="size-5" aria-hidden />
+                        </span>
+                        <h3 className="mt-4 app-text-heading-sm font-semibold">
+                          {t("noListingsFound")}
+                        </h3>
+                        <p className="mx-auto mt-2 max-w-md app-text-body text-muted-foreground">
+                          {t("broaderSearchHint")}
+                        </p>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          LeftIcon={RotateCcw}
+                          className="mt-4"
+                          onClick={() => router.push(pathname)}
+                        >
+                          {t("clearFilters")}
+                        </Button>
+                      </div>
+                    </Reveal>
+                  ) : (
+                    <>
+                      {pageItems.map((item, idx) => {
+                        // Mobile: ads after 3rd & 6th only (not after last 3).
+                        // md+: ads after first two complete grid rows.
+                        // 3rd ad lives after Partners in app-shell.
+                        const adIndex = adSlotAfter(idx, numCols);
+                        return (
+                          <Fragment key={item.id}>
+                            <ListingCardSelector
+                              listing={item}
+                              cleanImageOverlayOnEngage
+                              priority={
+                                current === 1 && idx < Math.min(2, numCols)
+                              }
                             />
-                          ) : null}
-                        </Fragment>
-                      );
-                    })}
-                  </>
-                ))}
-          </div>
-          {!isLoading && !error && items.length > 0 && (
+                            {adIndex != null ? (
+                              <AdPlaceholder
+                                key={`ad-slot-${adIndex}`}
+                                index={adIndex}
+                                className="col-span-full"
+                              />
+                            ) : null}
+                          </Fragment>
+                        );
+                      })}
+                    </>
+                  ))}
+            </div>
+          )}
+          {view === "list" && !isLoading && !error && items.length > 0 && (
             <Pagination page={current} pageCount={pageCount} />
           )}
         </div>

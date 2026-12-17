@@ -20,6 +20,7 @@ Shared clients, confirmed by explore:
 
 - Route: `/listings` → `src/app/listings/page.tsx` `ListingsPage` / `ListingsContent`
 - Call path: `ListingsContent` → `useApiGet` `["listings","all"]` `/listings`, `useSocialRealtime`, `useLanguage`
+- List/Map view in `?view=map` (`src/lib/listings-view.ts`) → `ListingsViewToggle`, `ListingsMapView` → `ListingsMap` (Leaflet, `next/dynamic` `ssr:false`)
 - Layout `src/app/listings/layout.tsx` → `pageMetadata`
 - Prompt seed: Explore ListingsContent useApiGet useSocialRealtime before editing the listings grid.
 
@@ -27,6 +28,7 @@ Shared clients, confirmed by explore:
 
 - Route: `/listings/:id` → `src/app/listings/[id]/page.tsx`
 - Call path: that page calls `useApiGet`, `useApiMutation`, and `useAuth`. Symbols on the page include `ListingDetailsContent` and `FeedbackCreateForm`
+- `ListingLocationSection` (`src/components/listings/listing-location-section.tsx`) → `useNearViewport` → `ListingLocationMap`; links from `src/lib/geo/map-links.ts`
 - Layout `src/app/listings/[id]/layout.tsx` → `pageMetadata`
 - Prompt seed: Explore ListingDetailsContent useApiGet useApiMutation useAuth before editing a listing page.
 
@@ -34,6 +36,9 @@ Shared clients, confirmed by explore:
 
 - Route: `/listings/create` → `src/app/listings/create/page.tsx`
 - Call path: page → `useApiGet`, `useApiMutation`, `useListingsStore`
+- Edit is the same page with `?edit=<id>`. Body from `buildListingFormData` (`src/lib/listing-payload.ts`); removing a saved pin sends `latitude=''` and `longitude=''` in the same multipart PATCH (the API's "clear"); create omits both when there is no pin. The address label is clamped to 191 characters by `clampLocationLabel` (`src/lib/geo/location-label.ts`), shared by the input `maxLength`, the form schema, the Nominatim prefill and the payload
+- Location step: `LocationPicker` → `PlaceSearch` (`usePlaceSearch`), `useLocateMe`, `LocationPickerMap`; geocoding in `src/lib/geo/nominatim.ts`, coordinate rules in `src/lib/geo/coordinates.ts`
+- Shared Leaflet block: `src/components/map/base-map.tsx` (+ `map-theme.css`, `map-frame.tsx`)
 - Layout → `pageMetadata`
 - Prompt seed: Explore listings create useApiMutation useListingsStore before editing listing create.
 
