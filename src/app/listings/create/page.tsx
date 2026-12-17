@@ -37,6 +37,8 @@ import {
 } from "@/lib/geo/coordinates";
 import { locationLabelSchema } from "@/lib/geo/location-label";
 import { buildListingFormData } from "@/lib/listing-payload";
+import { LISTING_CREATE_STEP_TITLE_KEYS } from "@/lib/listing-create-steps";
+import { formatMessage } from "@/lib/i18n";
 
 const schema = z
   .object({
@@ -649,12 +651,7 @@ export default function CreateListingPage() {
 
   const progressWidthClass = ["w-1/4", "w-2/4", "w-3/4", "w-full"][step - 1];
   const progressPct = ["25%", "50%", "75%", "100%"][step - 1];
-  const stepLabels = [
-    t("listingsCreateStep1Title") || "Type",
-    t("listingsCreateStep2Title") || "Category",
-    t("listingsCreateStep3Title") || "Photos",
-    t("listingsCreateStep4Title") || "Details",
-  ];
+  const stepLabels = LISTING_CREATE_STEP_TITLE_KEYS.map((key) => t(key));
 
   return (
     <div className="min-h-screen items-center justify-center app-shell-page" data-app-page="listings-create">
@@ -673,7 +670,7 @@ export default function CreateListingPage() {
                 {editId ? t("editListing") || "Edit Listing" : t("createListing") || "Create Listing"}
               </h1>
               <p className="app-text-caption text-[var(--foreground)]/40">
-                {stepLabels[step - 1]} — Step {step} of 4
+                {stepLabels[step - 1]} — {formatMessage(t("listingsCreateStepProgress"), { step, total: stepLabels.length })}
               </p>
             </div>
           </div>

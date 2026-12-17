@@ -117,6 +117,7 @@ const sharedUiMessages = {
   listingsMapEmptyBody: { en: "Sellers can add a pin when they post. Switch to the list to see every result.", fa: "فروشندگان هنگام انتشار می‌توانند نشانگر اضافه کنند. برای دیدن همهٔ نتایج به نمای فهرست بروید." },
   listingsShowList: { en: "Show the list", fa: "نمایش فهرست" },
   viewListing: { en: "View listing", fa: "مشاهدهٔ آگهی" },
+  listingsCreateStepProgress: { en: "Step {step} of {total}", fa: "گام {step} از {total}" },
 } as const satisfies Record<string, Record<"en" | "fa", string>>;
 
 function localizedMessages<M extends Record<string, Record<"en" | "fa", string>>>(
@@ -333,6 +334,7 @@ export const translations = {
     listingsCreateOptionSale: "Selling",
     listingsCreateStep2Title: "Choose a category",
     listingsCreateStep3Title: "Add images",
+    listingsCreateStep4Title: "Details",
     listingsCreateImagesDragDrop: "Drag & drop images here",
     listingsCreateImagesBrowse: "Browse files",
     listingsCreateImagesRemove: "Remove",
@@ -972,6 +974,7 @@ export const translations = {
     listingsCreateOptionSale: "فروش",
     listingsCreateStep2Title: "دسته‌بندی را انتخاب کنید",
     listingsCreateStep3Title: "افزودن تصاویر",
+    listingsCreateStep4Title: "جزئیات",
     listingsCreateImagesDragDrop: "تصاویر را اینجا بکشید و رها کنید",
     listingsCreateImagesBrowse: "انتخاب فایل‌ها",
     listingsCreateImagesRemove: "حذف",
