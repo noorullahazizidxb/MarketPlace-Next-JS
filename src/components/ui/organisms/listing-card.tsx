@@ -22,6 +22,7 @@ import { listingFallbackImage, type AssetImage } from "@/lib/assets";
 import { cn } from "@/lib/cn";
 import { hoverLift, reveal, revealViewport } from "@/lib/motion";
 import { formatListingPrice, listingHref } from "@/lib/listing-card-model";
+import { useListingLocationLabel } from "@/hooks/use-listing-location-label";
 
 type Representative = {
   representative?: {
@@ -56,6 +57,10 @@ export type Listing = {
     contacts?: { phone?: string; whatsapp?: string } | null;
   };
   location?: string | null;
+  /** Human-readable address label of the map pin. */
+  address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
   categoryId?: string | number | null;
   category?: {
     id?: string | number | null;
@@ -285,6 +290,7 @@ export function ListingCard({
   const images = normalizeImages(listing);
   const fallbackSrc = listingFallbackImage(listing.category?.name);
   const hideOverlays = cleanImageOverlayOnEngage && isImageEngaged;
+  const locationLabel = useListingLocationLabel(listing);
 
   return (
     <motion.article
@@ -381,13 +387,13 @@ export function ListingCard({
         </div>
 
         <div className="mt-1.5 flex min-h-4 items-center gap-1.5 app-text-micro text-muted-foreground">
-          {listing.location && (
+          {locationLabel && (
             <span className="inline-flex min-w-0 items-center gap-1">
-              <MapPin className="size-3 shrink-0 text-primary" />
-              <span className="truncate">{listing.location}</span>
+              <MapPin className="size-3 shrink-0 text-primary" aria-hidden />
+              <span className="truncate">{locationLabel}</span>
             </span>
           )}
-          {!listing.location && (
+          {!locationLabel && (
             <span className="inline-flex items-center gap-1">
               <ShieldCheck className="size-3 text-success" />
               {showSeller ? t("seller") : t("promoted")}

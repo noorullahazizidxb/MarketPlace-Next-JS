@@ -9,6 +9,7 @@ import type { Listing } from "@/components/ui/organisms/listing-card";
 import { cn } from "@/lib/cn";
 import { hoverLift, tapPress } from "@/lib/motion";
 import { formatListingPrice, listingCoverImage, listingHref } from "@/lib/listing-card-model";
+import { useListingLocationLabel } from "@/hooks/use-listing-location-label";
 
 interface VariantProps {
   listing: Listing;
@@ -25,7 +26,8 @@ const CARD_LINK =
 function useCardCopy(listing: Listing) {
   const { t, locale } = useLanguage();
   const price = formatListingPrice(listing.price, listing.currency, locale) ?? t("contactSeller");
-  return { t, price };
+  const location = useListingLocationLabel(listing);
+  return { t, price, location };
 }
 
 function PromotedBadge({ label, className }: Readonly<{ label: string; className?: string }>) {
@@ -67,7 +69,7 @@ function Location({ value }: Readonly<{ value?: string | null }>) {
  * Dense lists on mobile, two or three columns on desktop.
  */
 export function ListingCardHorizontal({ listing, priority = false, className }: Readonly<VariantProps>) {
-  const { t, price } = useCardCopy(listing);
+  const { t, price, location } = useCardCopy(listing);
   return (
     <motion.div whileHover={hoverLift} whileTap={tapPress} className={cn("h-full", className)}>
       <Link
@@ -96,7 +98,7 @@ export function ListingCardHorizontal({ listing, priority = false, className }: 
           <h3 className="line-clamp-2 app-text-body font-semibold leading-snug transition-colors group-hover:text-primary">
             {listing.title}
           </h3>
-          <Location value={listing.location} />
+          <Location value={location} />
           <div className="mt-auto flex items-center justify-between gap-2">
             <span className="app-text-label font-bold text-price">{price}</span>
             <Rating value={listing.averageRating} />
@@ -116,7 +118,7 @@ export function ListingCardHorizontal({ listing, priority = false, className }: 
  * price, a larger title and the description below.
  */
 export function ListingCardEditorial({ listing, priority = false, className }: Readonly<VariantProps>) {
-  const { t, price } = useCardCopy(listing);
+  const { t, price, location } = useCardCopy(listing);
   const seller = listing.user?.fullName || listing.user?.name;
   return (
     <motion.div whileHover={hoverLift} whileTap={tapPress} className={cn("h-full", className)}>
@@ -156,7 +158,7 @@ export function ListingCardEditorial({ listing, priority = false, className }: R
             <p className="line-clamp-2 app-text-caption text-muted-foreground">{listing.description}</p>
           )}
           <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-3">
-            <Location value={listing.location} />
+            <Location value={location} />
             {seller ? <span className="truncate app-text-caption text-muted-foreground">{seller}</span> : <Rating value={listing.averageRating} />}
           </div>
         </div>
@@ -170,7 +172,7 @@ export function ListingCardEditorial({ listing, priority = false, className }: R
  * marks promoted listings; price stays aligned at the end.
  */
 export function ListingCardMinimal({ listing, className }: Readonly<VariantProps>) {
-  const { t, price } = useCardCopy(listing);
+  const { t, price, location } = useCardCopy(listing);
   return (
     <Link
       href={listingHref(listing.id)}
@@ -190,7 +192,7 @@ export function ListingCardMinimal({ listing, className }: Readonly<VariantProps
       <div className="min-w-0 flex-1">
         <h3 className="truncate app-text-body font-medium transition-colors group-hover:text-primary">{listing.title}</h3>
         <div className="flex min-w-0 items-center gap-2">
-          <Location value={listing.location} />
+          <Location value={location} />
           {listing.promoted && <span className="app-text-micro font-semibold text-warning">{t("promoted")}</span>}
         </div>
       </div>

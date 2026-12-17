@@ -4,6 +4,7 @@
  * No React here, so `tests/listing-card-model.test.ts` can import it.
  */
 import { asset, listingFallbackImage, type AssetImage } from "./assets";
+import { toLatLng, type LatLng } from "./geo/coordinates";
 import { LISTING_GRID_CLASS, listingGridNumCols } from "./listing-grid";
 import type { ListingCardVariant } from "./theme/types";
 
@@ -50,6 +51,30 @@ function imageUrlOf(image: AssetImage | string | null | undefined): string {
 export function listingCoverImage(listing: ListingCardData): string {
   const first = Array.isArray(listing.images) ? listing.images.find((image) => imageUrlOf(image)) : null;
   return imageUrlOf(first) || asset(listing.imageUrl) || listingFallbackImage(listing.category?.name);
+}
+
+export interface ListingLocationData {
+  location?: string | null;
+  address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+}
+
+/**
+ * What a card's location badge shows: the region or address text, and
+ * whether the listing has a map pin (cards say "On map" when there is no text).
+ */
+export function listingLocationSummary(listing: ListingLocationData): { label: string | null; pinned: boolean } {
+  const label = listing.location?.trim() || listing.address?.trim() || null;
+  return { label, pinned: toLatLng(listing.latitude, listing.longitude) !== null };
+}
+
+/** Listings that can be drawn on a map, each with its parsed point. */
+export function mappableListings<T extends ListingLocationData>(listings: readonly T[]): { listing: T; point: LatLng }[] {
+  return listings.flatMap((listing) => {
+    const point = toLatLng(listing.latitude, listing.longitude);
+    return point ? [{ listing, point }] : [];
+  });
 }
 
 export function listingHref(id: ListingCardData["id"]): string {
